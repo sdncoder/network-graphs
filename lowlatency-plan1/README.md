@@ -24,10 +24,10 @@ python lowlatency-plan1/export_drawio.py
 
 | Element | Detail |
 |---|---|
-| Sites (10) | A1–A10. White circles; A1, A2, A7, A8 and A9 have a CGX badge |
+| Sites (10) | A1–A10. White circles |
 | Regions | **Region 1** = A2 + A3; **Region 2** = A8 + A9 + A10. Dotted boxes |
 | Backbone | 22 links, 34 circuits. Straight parallel lines, one per circuit, labelled `circuits \| one-way ms` |
-| On-ramps | 9 AWS and Internet edges, 2 circuits each. AWS West at A2 and A1, AWS East at A3 and A7, Internet at A2, A1, A7, A5 and A9 |
+| On-ramps | 9 AWS and Internet edges, drawn as clouds, 2 circuits each. AWS West at A2 and A1, AWS East at A3 and A7, Internet at A2, A1, A7, A5 and A9 |
 
 ## One-way latency estimates
 
@@ -75,10 +75,10 @@ Each link label reads `circuits | one-way ms`, with a range when the link's circ
 ## How it is modeled
 
 - **`nx.MultiGraph` with one edge per circuit.** Each edge carries `circuit` and `of` (for example, circuit 2 of 4), so circuit counts come straight from the graph.
-- **Regions.** `REGIONS` defines each dotted box: its member sites, padding, and where the label sits. Each box wraps its sites and their CGX badges.
+- **Regions.** `REGIONS` defines each dotted box: its member sites, padding, and where the label sits. Each box wraps its sites.
 - **Schematic layout.** Site positions are schematic, not geographic.
 - **Visibility checks.** Every run confirms that no line passes behind a site or cloud it doesn't connect to, and that no outside node falls inside a region box.
-- **Label placement.** Each `circuits | ms` label is placed along its link where it crosses the fewest other lines, sites, badges and labels.
+- **Label placement.** Each `circuits | ms` label is placed along its link where it crosses the fewest other lines, sites and labels.
 
 ## Key findings
 
