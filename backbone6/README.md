@@ -1,68 +1,63 @@
-# Backbone6 — Backbone1 + AWS East / West
+# Backbone6 — 13-site backbone + AWS East / West
 
-NetworkX model of the Backbone1 core with AWS cloud on-ramps. It is
-the earlier Backbone5 model with the edges removed and two AWS clouds added.
-It is built from the `BackboneSplit` sheet of `Backbone-Split5.numbers`.
-Backbone2 and the Edges block are not included.
+NetworkX model of a 13-site backbone core with two AWS cloud on-ramps.
+Sites are anonymized as **A1–A13**, numbered west to east (then north to
+south) across the schematic. Positions are schematic, not geographic.
 
 ![Backbone6 model](backbone6_model.png)
 
-## Changes from Backbone5
+## Topology
 
-1. Edges removed (24 edge sites, 48 edge links)
-2. AWS East added, homed to **SEC1** and **MIA**
-3. AWS West added, homed to **DEN** and **LA**
+| Element | Count | Style |
+|---|---|---|
+| Backbone sites | 13 (A1–A13) | White nodes, labelled |
+| AWS East / AWS West | 2 | Grey cloud shapes |
+| Backbone links | 24 | Dark lines, labelled with estimated one-way latency |
+| AWS links | 4 | Blue lines, labelled with estimated one-way latency |
 
-## What it shows
+AWS homing (set in `CLOUDS` in the script):
 
-| Element | Style |
-|---|---|
-| Backbone1 sites (13) | White nodes, dark outline |
-| AWS East / AWS West (2) | Small grey cloud shapes, labelled |
-| Backbone1 links (24) | Dark straight lines, labelled with estimated one-way latency |
-| AWS links (4) | Blue straight lines, labelled with estimated one-way latency |
-
-Backbone1 nodes are intentionally unlabelled. The cloud homing is set in
-`CLOUDS` at the top of the script.
+| Cloud | Assumed region | Homed to |
+|---|---|---|
+| AWS East | us-east-1 | A13, A12 |
+| AWS West | us-west-2 | A2, A3 |
 
 ## Latency estimate
 
-Each Backbone1 link is labelled with an estimated one-way propagation delay,
-derived from the site locations on the `Backbone1` sheet:
+Each link carries an estimated one-way propagation delay, pre-computed from
+the site locations and stored in the script (`LINKS` and `CLOUDS`):
 
 ```
 latency_ms = great_circle_km × 1.3 (route factor) × 4.9 µs/km (fiber) / 1000
 ```
 
 This covers fiber propagation only. Equipment, queueing and serialization
-delay are excluded.
+delay are excluded. AWS links are measured from the site to the assumed AWS
+region.
 
-AWS links use the same formula, measured from the Backbone1 site to an assumed
-AWS region (the same assumption as lowlatency-plan1/plan2):
+## Largest A/B latency differential (no link/node failure)
 
-| Cloud | Assumed region | Location used |
+For every site, the script finds the lowest-total-latency pair of paths to
+AWS East that share **no links, no transit sites and no AWS on-ramp**
+(Suurballe-style min-cost flow on a node-split graph). Path A is the faster
+path, Path B the slower one, and the differential is B − A.
+
+The largest differential is at **A13: 19.1 ms**.
+
+| Path | Latency | Route |
 |---|---|---|
-| AWS East | us-east-1 | Ashburn, VA (39.040, -77.490) |
-| AWS West | us-west-2 | Oregon (45.840, -119.700) |
+| A | 2.2 ms | A13 → AWS East |
+| B | 21.3 ms | A13 → A8 → A11 → A12 → AWS East |
 
-Change `CLOUD_COORDS` at the top of the script to use another region.
-
-## Data handling
-
-- Duplicate rows on the sheet (DRT–HAL1, CHI–ATL) are drawn once.
-- The Location cells "SEC1aucus NJ" and "HAL1sey NJ" are read as Secaucus and
-  Halsey (Newark).
+![Largest A/B latency differential to AWS East](backbone6_ab_differential.png)
 
 ## Run
 
 ```bash
-pip install networkx matplotlib numbers-parser
-python backbone6_model.py Backbone-Split5.numbers backbone6_model.png
+pip install networkx matplotlib
+python backbone6_model.py backbone6_model.png backbone6_ab_differential.png
 ```
 
-The script prints node and link counts, the AWS homing, and tables of every
-Backbone1 and AWS link with its distance and latency.
-
-## Largest A/B latency differential (no link/node failure)
-
-![Largest A/B latency differential to AWS East](backbone6_ab_differential.png)
+The script prints node and link counts, every backbone and AWS link with its
+latency, the A/B latencies and differential for every site, and saves both
+drawings.
