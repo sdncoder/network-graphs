@@ -1,8 +1,8 @@
 # Low Latency Prem-to-Cloud Plan2
 
-NetworkX model of a low-latency premises-to-cloud backbone. It extends the [Plan1](../lowlatency-plan1/) footprint to eleven sites (**A1–A11**) by adding **A11** as a second core hub, with AWS and Internet on-ramps. Two dotted region boxes group related sites. Each circuit is modeled and drawn on its own, and every circuit gets an estimated one-way latency on its own diverse path.
+NetworkX model of a low-latency premises-to-cloud backbone. It has eleven sites (**A1–A11**) with two core hubs (A2 and A11) and AWS and Internet on-ramps. Two dotted region boxes group related sites. Each circuit is modeled and drawn on its own, and every circuit gets an estimated one-way latency on its own diverse path.
 
-Site names are anonymized (same numbering as Plan1) and the layout is schematic.
+Site names are anonymized and the layout is schematic.
 
 ![Low Latency Prem-to-Cloud Plan2](lowlatency_plan2_model.png)
 
@@ -28,17 +28,6 @@ python lowlatency-plan2/export_drawio.py
 | Regions | **Region 1** = A2 + A3; **Region 2** = A8 + A9 + A10. Dotted boxes |
 | Backbone | 24 links, 36 circuits. Each circuit is its own straight parallel line, labelled `circuits \| one-way ms` |
 | On-ramps | 7 AWS and Internet edges, drawn as clouds, 2 circuits each: AWS East at A11 and A7, AWS West at A3 and A1, and Internet at A2, A5 and A7 |
-
-### How it differs from Plan1
-
-- **A11 is a second hub.** Its 8 new links (13 circuits) go to A2, A3, A4, A5, A6, A1, A7 and A9.
-- **A3 is lighter.** Its links to A1, A7, A6 and A9 are gone, so A3 now reaches A2, A4, A5, A11 and A8.
-- **A4–A5 and A6–A7 are gone.** A6 now connects only to A2 and A11.
-- **Circuit counts changed.**
-  - Up: A2–A6 and A3–A4 each go to 2.
-  - Down: A2–A4, A2–A5 and A2–A7 each go to 1, and A1–A7 goes from 4 to 2.
-- **Region 2 homing:** A2 has a circuit to each of A8 and A9, A3 has one to A8, and A11 has one to A9.
-- **The on-ramps moved.** AWS East is at A11 and A7 (Plan1: A3 and A7). AWS West is at A3 and A1 (Plan1: A2 and A1). Internet is no longer at A1 or A9.
 
 ## One-way latency estimates
 
