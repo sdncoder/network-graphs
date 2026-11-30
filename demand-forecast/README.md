@@ -3,7 +3,7 @@
 Bandwidth needed per event for remote live productions, modelled in NetworkX
 as one `MultiGraph` (remote → carrier → production hub, one edge per circuit
 and per stream on each hop, plus a bonded-cellular backup path). Events,
-remotes and carriers are named generically. **CT Prod Hub** is the production
+remotes and carriers are named generically. **Prod Hub** is the production
 hub every remote feeds.
 
 ![Bandwidth needed per event](bandwidth_per_event.png)
@@ -23,7 +23,7 @@ hub every remote feeds.
 | Sat 11/14 | Live event 9 · Week 2 | Remote 6 | Carrier C | 500 | 500 | 10 of 15 | **900** | 1,100 | 80% |
 | Sun 11/15 | Live event 10 · Week 2 | Remote 3 | Carrier A | 1,000 | 1,000 | 10 of 15 | **1,400** | 1,600 | 40% |
 
-All figures in Mbps, venue → CT Prod Hub.
+All figures in Mbps, venue → Prod Hub.
 
 ## What the demand says
 
@@ -53,7 +53,7 @@ All figures in Mbps, venue → CT Prod Hub.
 - **Returns are small:** two program returns per event, 80 Mbps back to the
   venue. Bonded cellular (LiveU) is backup and not counted in the fiber totals.
 
-![Concurrent demand into the CT Prod Hub](hub_timeline.png)
+![Concurrent demand into the Prod Hub](hub_timeline.png)
 
 ## How each event connects
 
