@@ -25,7 +25,7 @@ import sys
 import math
 import networkx as nx
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, Rectangle
 
 TITLE = "Low Latency Prem-to-Cloud Plan2"
 
@@ -34,17 +34,17 @@ TITLE = "Low Latency Prem-to-Cloud Plan2"
 # ---------------------------------------------------------------------------
 SITES = {
     # schematic positions (not geographic)
-    "A1":   ((338, 1350), True),
-    "A2": ((1026, 432), True),
-    "A3": ((1255, 755), False),
-    "A4":  ((1404, 162), False),
-    "A5":   ((1728, 270), False),
-    "A11":  ((700, 1100), False),
-    "A6":  ((1000, 1215), False),
-    "A7":  ((1215, 1796), True),
-    "A8":  ((2376, 446), True),
-    "A9":  ((2511, 864), True),
-    "A10":  ((2876, 634), False),
+    "A1":   (338, 1350),
+    "A2": (1026, 432),
+    "A3": (1255, 755),
+    "A4":  (1404, 162),
+    "A5":   (1728, 270),
+    "A11":  (700, 1100),
+    "A6":  (1000, 1215),
+    "A7":  (1215, 1796),
+    "A8":  (2376, 446),
+    "A9":  (2511, 864),
+    "A10":  (2876, 634),
 }
 
 BACKBONE = [
@@ -77,7 +77,7 @@ BACKBONE = [
 CLOUDS = [
     ("A2", "Internet",          (1026, 81), 2),
     ("A5",   "Internet",          (1998, 162), 2),
-    ("A3", "AWS West",          (1498, 932), 2),
+    ("A3", "AWS West",          (1500, 880), 2),
     ("A11",  "AWS East",          (600, 1330), 2),
     ("A1",   "AWS West",          (80, 1100), 2),
     ("A7",  "AWS East",          (1566, 1917), 2),
@@ -171,20 +171,19 @@ def link_label(a, b, n, lat=None):
 # ---------------------------------------------------------------------------
 # Drawing constants
 # ---------------------------------------------------------------------------
-CGX_BADGE = {"A7": (0.35, 1.25), "A1": (0.0, 1.4)}
 LABEL_T = {("A4", "A1"): 0.75, ("A2", "A6"): 0.7, ("A2", "A5"): 0.62,
            ("A2", "A2:Internet"): 0.72}
 SITE_R = 52
 CIRCUIT_GAP = 11
-CLOUD_W, CLOUD_H = 128, 70
+CLOUD_W, CLOUD_H = 124, 86
 BLACK = "#1a1a1a"
 UNITS_PER_INCH = 92   # drawing units per inch: keeps sites, labels and fonts the same size
 
 
 def build_graph():
     g = nx.MultiGraph()
-    for name, (pos, cgx) in SITES.items():
-        g.add_node(name, kind="site", pos=pos, cgx=cgx)
+    for name, pos in SITES.items():
+        g.add_node(name, kind="site", pos=pos)
     for a, b, n in BACKBONE:
         for i in range(n):
             g.add_edge(a, b, kind="backbone", circuit=i + 1, of=n)
@@ -198,17 +197,12 @@ def build_graph():
 
 
 def region_box(members, pad):
-    """(x0, y0, x1, y1) enclosing the member sites and their CGX badges."""
+    """(x0, y0, x1, y1) enclosing the member sites."""
     xs, ys = [], []
     for s in members:
-        (x, y), cgx = SITES[s]
+        x, y = SITES[s]
         xs += [x - SITE_R, x + SITE_R]
         ys += [y - SITE_R, y + SITE_R]
-        if cgx:
-            bx, by = CGX_BADGE.get(s, (0.9, -0.95))
-            cx, cy = x + SITE_R * bx, y + SITE_R * by
-            xs += [cx - 30, cx + 30]
-            ys += [cy - 18, cy + 18]
     return min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad
 
 
@@ -289,10 +283,6 @@ def place_labels(g):
         x, y = pos[n]
         if d["kind"] == "site":
             blocks.append((x - SITE_R, y - SITE_R, x + SITE_R, y + SITE_R))
-            if d["cgx"]:
-                bx, by = CGX_BADGE.get(n, (0.9, -0.95))
-                cx, cy = x + SITE_R * bx, y + SITE_R * by
-                blocks.append((cx - 30, cy - 18, cx + 30, cy + 18))
         else:
             blocks.append((x - CLOUD_W / 2, y - CLOUD_H / 2, x + CLOUD_W / 2, y + CLOUD_H / 2))
     for name, (members, pad, lt, edge) in REGIONS.items():
@@ -325,6 +315,25 @@ def place_labels(g):
         blocks.append(r)
         placed[(a, b)] = (lx, ly, txt)
     return placed
+
+
+CLOUD_FILL, CLOUD_EDGE = "#e6e6e6", "#7a7a7a"
+CLOUD_PUFFS = [(-0.55, -0.05, 0.42), (0.0, 0.18, 0.55), (0.55, 0.0, 0.45),
+               (-0.25, -0.25, 0.40), (0.30, -0.25, 0.40)]
+CLOUD_SCALE = 62          # drawing units per puff unit (~CLOUD_W x CLOUD_H)
+
+
+def draw_cloud(ax, xy, label):
+    """Cloud shape built from overlapping circles (y axis points down here)."""
+    x, y = xy
+    puffs = [(dx * CLOUD_SCALE, -dy * CLOUD_SCALE, r * CLOUD_SCALE)
+             for dx, dy, r in CLOUD_PUFFS]
+    for dx, dy, r in puffs:
+        ax.add_patch(Circle((x + dx, y + dy), r, fc=CLOUD_EDGE, ec="none", zorder=4))
+    for dx, dy, r in puffs:
+        ax.add_patch(Circle((x + dx, y + dy), r - 4, fc=CLOUD_FILL, ec="none", zorder=4.1))
+    ax.text(x, y + 2, label, ha="center", va="center", fontsize=12.5,
+            fontweight="bold", color="#4a4a4a", zorder=5)
 
 
 def draw(g, out):
@@ -374,19 +383,8 @@ def draw(g, out):
             ax.text(x, y, n, ha="center", va="center",
                     fontsize=17 if len(n) <= 4 else 14,
                     fontweight="bold", zorder=5)
-            if d["cgx"]:
-                bx, by = CGX_BADGE.get(n, (0.9, -0.95))
-                ax.text(x + SITE_R * bx, y + SITE_R * by, "CGX",
-                        ha="center", va="center", fontsize=13, zorder=6,
-                        bbox=dict(boxstyle="round,pad=0.3", fc="white",
-                                  ec=BLACK, lw=2))
         else:
-            ax.add_patch(FancyBboxPatch(
-                (x - CLOUD_W / 2, y - CLOUD_H / 2), CLOUD_W, CLOUD_H,
-                boxstyle="round,pad=0,rounding_size=30",
-                fc="white", ec=BLACK, lw=2.2, zorder=4))
-            ax.text(x, y, d["label"], ha="center", va="center",
-                    fontsize=12.5, zorder=5)
+            draw_cloud(ax, (x, y), d["label"])
 
     xs = [p[0] for p in pos.values()]
     ys = [p[1] for p in pos.values()]

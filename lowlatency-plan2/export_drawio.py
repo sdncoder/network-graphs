@@ -2,7 +2,7 @@
 Export a backbone model (e.g. Low Latency Prem-to-Cloud Plan2) to draw.io
 for draw.io or Lucidchart.
 
-- Sites are circles, clouds/Internet are rounded boxes, CGX is a small badge.
+- Sites are circles; AWS and Internet on-ramps are cloud shapes.
 - Every circuit is its own connector with fixed exit/entry points so
   parallel circuits stay side by side.
 - Circuit counts are text labels at each link's midpoint.
@@ -30,7 +30,6 @@ pos = {n: d["pos"] for n, d in G.nodes(data=True)}
 R, GAP = m.SITE_R, m.CIRCUIT_GAP
 CW, CH = m.CLOUD_W, m.CLOUD_H
 LABEL_T = getattr(m, "LABEL_T", {})
-CGX_BADGE = getattr(m, "CGX_BADGE", {})
 REGIONS = getattr(m, "REGIONS", {})
 TITLE = getattr(m, "TITLE", "Backbone")
 
@@ -90,18 +89,12 @@ for n, d in G.nodes(data=True):
                  f"strokeWidth=4;fontStyle=1;fontSize=17;fontColor=#1A1A1A;")
         label = n
     else:
-        style = ("rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#FFFFFF;"
-                 "strokeColor=#1A1A1A;strokeWidth=2;fontSize=13;fontColor=#1A1A1A;")
+        style = ("ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#E6E6E6;"
+                 "strokeColor=#7A7A7A;strokeWidth=3;fontStyle=1;fontSize=13;fontColor=#4A4A4A;")
         label = d["label"].replace("\n", "<br>")
     cells.append(f'<mxCell id="{cid(n)}" value="{escape(label, {chr(34): "&quot;"})}" '
                  f'style="{style}" vertex="1" parent="1">'
                  f'<mxGeometry x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" as="geometry"/></mxCell>')
-    if d["kind"] == "site" and d["cgx"]:
-        bx, by = CGX_BADGE.get(n, (0.9, -0.95))
-        cx, cy = pos[n][0] + R * bx, pos[n][1] + R * by
-        cells.append(f'<mxCell id="{cid(n + ":CGX")}" value="CGX" style="rounded=1;whiteSpace=wrap;html=1;'
-                     f'fillColor=#FFFFFF;strokeColor=#1A1A1A;strokeWidth=2;fontSize=13;" vertex="1" parent="1">'
-                     f'<mxGeometry x="{cx - 26:.1f}" y="{cy - 14:.1f}" width="52" height="28" as="geometry"/></mxCell>')
 
 # --- circuits + count labels -----------------------------------------------
 links = {}
