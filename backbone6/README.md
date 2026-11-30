@@ -1,7 +1,7 @@
 # Backbone6 — Backbone1 + AWS East / West
 
 NetworkX model of the Backbone1 core with AWS cloud on-ramps. It is
-[Backbone5](../backbone5/) with the edges removed and two AWS clouds added.
+the earlier Backbone5 model with the edges removed and two AWS clouds added.
 It is built from the `BackboneSplit` sheet of `Backbone-Split5.numbers`.
 Backbone2 and the Edges block are not included.
 
