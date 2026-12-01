@@ -1,9 +1,9 @@
 """
 Low Latency Prem-to-Cloud Plan2 — NetworkX model (sanitized).
 
-A 11-site backbone with AWS and Internet on-ramps. Sites are anonymized
-as A1-A11; positions are schematic, not geographic.
-  * dotted "Region 1" and "Region 2" boxes group related sites
+An 8-site backbone with AWS and Internet on-ramps. Sites are anonymized
+as A1-A7 and A11; positions are schematic, not geographic.
+  * a dotted "Region 1" box groups related sites
   * estimated one-way latency per circuit, each circuit on its own diverse path
 
 Latency per circuit is pre-computed (CIRCUIT_MS) from the real site locations,
@@ -42,16 +42,11 @@ SITES = {
     "A11":  (700, 1100),
     "A6":  (1000, 1215),
     "A7":  (1215, 1796),
-    "A8":  (2376, 446),
-    "A9":  (2511, 864),
-    "A10":  (2876, 634),
 }
 
 BACKBONE = [
     ("A2", "A4", 1),
     ("A2", "A5", 1),
-    ("A2", "A8", 1),
-    ("A2", "A9", 1),
     ("A2", "A3", 2),
     ("A2", "A1", 2),
     ("A2", "A6", 2),
@@ -60,14 +55,9 @@ BACKBONE = [
     ("A3", "A4", 2),
     ("A3", "A5", 2),
     ("A3", "A11", 2),
-    ("A3", "A8", 1),
     ("A4", "A11", 1),
     ("A4", "A1", 1),
     ("A5", "A11", 2),
-    ("A8", "A10", 1),
-    ("A8", "A9", 2),
-    ("A9", "A10", 1),
-    ("A9", "A11", 1),
     ("A6", "A11", 2),
     ("A11", "A1", 2),
     ("A11", "A7", 1),
@@ -87,7 +77,6 @@ CLOUDS = [
 # Dotted region boxes: name -> (member sites, padding, label x-fraction,
 #                               label edge "top" or "bottom")
 REGIONS = {
-    "Region 2": (["A8", "A9", "A10"], 70, 0.6, "top"),
     "Region 1": (["A2", "A3"], 60, 0.03, "top"),
 }
 
@@ -104,8 +93,6 @@ FIBER_US_PER_KM = 4.9     # light in single-mode fiber (n ~ 1.468)
 CIRCUIT_MS = {
     ("A2", "A4"): [0.054],
     ("A2", "A5"): [0.385],
-    ("A2", "A8"): [35.538],
-    ("A2", "A9"): [35.331],
     ("A2", "A3"): [0.089, 0.098],
     ("A2", "A1"): [25.086, 25.921],
     ("A2", "A6"): [2.073, 2.145],
@@ -114,14 +101,9 @@ CIRCUIT_MS = {
     ("A3", "A4"): [0.129, 0.135],
     ("A3", "A5"): [0.47, 0.486],
     ("A3", "A11"): [2.161, 2.236],
-    ("A3", "A8"): [35.624],
     ("A4", "A11"): [2.289],
     ("A4", "A1"): [25.14],
     ("A5", "A11"): [2.629, 2.72],
-    ("A8", "A10"): [0.132],
-    ("A8", "A9"): [0.301, 0.311],
-    ("A9", "A10"): [0.194],
-    ("A9", "A11"): [37.568],
     ("A6", "A11"): [0.284, 0.294],
     ("A11", "A1"): [23.333, 24.113],
     ("A11", "A7"): [9.508],
