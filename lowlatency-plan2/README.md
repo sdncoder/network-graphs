@@ -1,6 +1,6 @@
 # Low Latency Prem-to-Cloud Plan2
 
-NetworkX model of a low-latency premises-to-cloud backbone. It has eleven sites (**A1–A11**) with two core hubs (A2 and A11) and AWS and Internet on-ramps. Two dotted region boxes group related sites. Each circuit is modeled and drawn on its own, and every circuit gets an estimated one-way latency on its own diverse path.
+NetworkX model of a low-latency premises-to-cloud backbone. It has eight sites (**A1–A8**) with two core hubs (A2 and A8) and AWS and Internet on-ramps. A dotted region box groups A2 and A3. Each circuit is modeled and drawn on its own, and every circuit gets an estimated one-way latency on its own diverse path.
 
 Site names are anonymized and the layout is schematic.
 
@@ -24,10 +24,10 @@ python lowlatency-plan2/export_drawio.py
 
 | Element | Detail |
 |---|---|
-| Sites (11) | A1–A11. White circles |
-| Regions | **Region 1** = A2 + A3; **Region 2** = A8 + A9 + A10. Dotted boxes |
-| Backbone | 24 links, 36 circuits. Each circuit is its own straight parallel line, labelled `circuits \| one-way ms` |
-| On-ramps | 7 AWS and Internet edges, drawn as clouds, 2 circuits each: AWS East at A11 and A7, AWS West at A3 and A1, and Internet at A2, A5 and A7 |
+| Sites (8) | A1–A8. White circles |
+| Regions | **Region 1** = A2 + A3. Dotted box |
+| Backbone | 17 links, 28 circuits. Each circuit is its own straight parallel line, labelled `circuits \| one-way ms` |
+| On-ramps | 7 AWS and Internet edges, drawn as clouds, 2 circuits each: AWS East at A8 and A7, AWS West at A3 and A1, and Internet at A2, A5 and A7 |
 
 ## One-way latency estimates
 
@@ -45,39 +45,32 @@ Each link label reads `circuits | one-way ms`, with a range when the link's circ
 
 | Link | Type | Circuits | One-way ms |
 |---|---|---:|---:|
-| A11–AWS East | AWS on-ramp | 2 | 0.03–0.05 |
+| A8–AWS East | AWS on-ramp | 2 | 0.03–0.05 |
 | A2–A4 | Backbone | 1 | 0.05 |
 | A2–A3 | Backbone | 2 | 0.09–0.10 |
 | A3–A4 | Backbone | 2 | 0.13–0.14 |
-| A8–A10 | Backbone | 1 | 0.13 |
-| A9–A10 | Backbone | 1 | 0.19 |
-| A6–A11 | Backbone | 2 | 0.28–0.29 |
-| A8–A9 | Backbone | 2 | 0.30–0.31 |
+| A6–A8 | Backbone | 2 | 0.28–0.29 |
 | A2–A5 | Backbone | 1 | 0.39 |
 | A3–A5 | Backbone | 2 | 0.47–0.49 |
 | A2–A6 | Backbone | 2 | 2.1 |
-| A3–A11 | Backbone | 2 | 2.2 |
-| A2–A11 | Backbone | 2 | 2.2–2.3 |
-| A4–A11 | Backbone | 1 | 2.3 |
-| A5–A11 | Backbone | 2 | 2.6–2.7 |
+| A3–A8 | Backbone | 2 | 2.2 |
+| A2–A8 | Backbone | 2 | 2.2–2.3 |
+| A4–A8 | Backbone | 1 | 2.3 |
+| A5–A8 | Backbone | 2 | 2.6–2.7 |
 | A1–AWS West | AWS on-ramp | 2 | 8.3–8.6 |
-| A11–A7 | Backbone | 1 | 9.5 |
+| A8–A7 | Backbone | 1 | 9.5 |
 | A7–AWS East | AWS on-ramp | 2 | 9.5–9.9 |
 | A2–A7 | Backbone | 1 | 11.3 |
-| A11–A1 | Backbone | 2 | 23.3–24.1 |
+| A8–A1 | Backbone | 2 | 23.3–24.1 |
 | A3–AWS West | AWS on-ramp | 2 | 23.4–24.2 |
 | A1–A7 | Backbone | 2 | 23.9–24.7 |
 | A2–A1 | Backbone | 2 | 25.1–25.9 |
 | A4–A1 | Backbone | 1 | 25.1 |
-| A2–A9 | Backbone | 1 | 35.3 |
-| A2–A8 | Backbone | 1 | 35.5 |
-| A3–A8 | Backbone | 1 | 35.6 |
-| A9–A11 | Backbone | 1 | 37.6 |
 
 ## How it is modeled
 
 - **`nx.MultiGraph` with one edge per circuit.** Each edge carries `circuit` and `of` (for example, circuit 2 of 2), so circuit counts come straight from the graph.
-- **Regions.** `REGIONS` defines each dotted box: its member sites, padding, and where the label sits. Each box wraps its sites.
+- **Regions.** `REGIONS` defines the dotted box: its member sites, padding, and where the label sits. The box wraps its sites.
 - **Schematic layout.** Site positions are schematic, not geographic.
 - **Visibility checks.** Every run confirms that no line passes behind a site or cloud it doesn't connect to, and that no outside node falls inside a region box.
 - **Label placement.** Each `circuits | ms` label is placed along its link where it crosses the fewest other lines, sites and labels.
@@ -85,8 +78,7 @@ Each link label reads `circuits | one-way ms`, with a range when the link's circ
 ## Key findings
 
 - **No single points of failure.** The backbone stays connected after losing any one site or any one link (node and edge connectivity are both 2).
-- **Two hubs: A2 and A11.** A2 has 13 backbone circuits to 9 sites, A11 has 13 to 8, and A3 has 9 to 5.
-- **Region 2 has 4 single circuits back to the core**: A2–A8, A2–A9, A3–A8 and A11–A9. A10 is reachable only through A8 and A9.
-- **12 single-circuit links.** See `report.txt` for the full list.
-- **A11 sits next to AWS East** (about 0.05 ms), so Region 1 reaches AWS East in about 2.2 ms via A11.
+- **Two hubs: A2 and A8.** A8 has 12 backbone circuits to 7 sites, A2 has 11 to 7, and A3 has 8 to 4.
+- **6 single-circuit links**: A2–A4, A2–A5, A2–A7, A4–A8, A4–A1 and A8–A7.
+- **A8 sits next to AWS East** (about 0.05 ms), so Region 1 reaches AWS East in about 2.2 ms via A8.
 - **AWS West is about 8.3 ms from A1 but about 23.4 ms from A3**, so the A1 on-ramp is the low-latency path to AWS West.
