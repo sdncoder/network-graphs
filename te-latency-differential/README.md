@@ -1,9 +1,9 @@
 # Traffic-engineered latency differential analysis
 
-**no IGP metrics, latency only** 
-**diverse pair with lowest combined latency** 
+**no IGP metrics, latency only**. 
+**diverse pair with lowest combined latency**  
 
-**13 node equal-link model** 
+**13 node equal-link model**  
  
 ![Traffic-engineered latency differential analysis model](te_latency_differential_model.png)
 
