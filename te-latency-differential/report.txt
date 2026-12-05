@@ -34,6 +34,15 @@ Dual POP: A and B egress at A13 and A12  (434 diverse pairs)
       2.20  A  65.4 A6-A9-A7-A12-AWS East   B  67.6 A6-A5-A4-A10-A13-AWS East
       2.77  A  54.0 A6-A11-A8-A9-A12-AWS East   B  56.8 A6-A3-A4-A10-A13-AWS East
 
+Source A6: lowest-latency Path A, then lowest-latency Path B diverse from A (no failure, RTT)
+----------------------------------------------------------------
+Single POP (A13)       delta   1.63 ms  A  19.0 ms  B  20.6 ms
+      A: A6 -> A13 -> AWS East
+      B: A6 -> A11 -> A8 -> A13 -> AWS East
+Dual POP (A13 + A12)   delta  24.61 ms  A  19.0 ms  B  43.6 ms
+      A: A6 -> A13 -> AWS East
+      B: A6 -> A9 -> A12 -> AWS East
+
 Single POP: A and B both egress at A13
 ----------------------------------------------------------------
 No failure (RTT)

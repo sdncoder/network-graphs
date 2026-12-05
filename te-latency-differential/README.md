@@ -1,8 +1,9 @@
 # Traffic-engineered latency differential analysis
 
 How far apart in latency are a site's two diverse paths (A and B) to AWS East,
-how small can that gap be made from A6, and which link failures push it past
-**60 ms round-trip**? Each case is
+how small can that gap be made from A6, what is the gap between A6's best
+diverse low-latency paths, and which link failures push it past **60 ms
+round-trip**? Each case is
 run two ways: with both paths exiting to AWS at **one POP (A13)**, and with
 the paths exiting at **two POPs (A13 and A12)**.
 
@@ -84,7 +85,42 @@ the lowest-latency pair for every site.
 `lowest_latency()`, `lowest_delta()`, `report_source()`, `draw_source()`,
 `draw_case()`.
 
-## 3. Failure analysis: 60 ms differential
+## 3. Best diverse low-latency paths from A6 (no failure)
+
+This test builds the pair the way a TE head-end would: take the
+lowest-latency path as **Path A**, then remove Path A's links and transit
+sites and take the lowest-latency path that's left as **Path B**. Each path
+is the fastest it can be, and the delta is the gap between them.
+
+### Single POP: A and B both exit at A13
+
+| Path | Route | RTT |
+|---|---|---|
+| A (lowest latency) | A6 → A13 → AWS East | 19.0 ms |
+| B (lowest latency, diverse from A) | A6 → A11 → A8 → A13 → AWS East | 20.6 ms |
+| **Delta** | | **1.6 ms** |
+
+Path B only adds a 5.8 ms hop to A11 and a near-zero hop to A8 before
+reaching A13, so the two paths land within 1.6 ms of each other.
+
+### Dual POP, for comparison
+
+| Path | Route | RTT |
+|---|---|---|
+| A (lowest latency) | A6 → A13 → AWS East | 19.0 ms |
+| B (lowest latency, diverse from A, exits at A12) | A6 → A9 → A12 → AWS East | 43.6 ms |
+| **Delta** | | **24.6 ms** |
+
+![A6, lowest-latency A then diverse B](te_latency_differential_a6_sequential.png)
+
+For A6 this gives the same pairs as the lowest-latency pick in section 2: the
+fastest path and the fastest diverse backup also make the fastest pair. In
+other networks the two methods can differ, because picking Path A first can
+block a better Path B.
+
+**Python:** `sequential_pair()`, `report_sequential()`, `draw_sequential()`.
+
+## 4. Failure analysis: 60 ms differential
 
 Each of the 24 backbone links and both AWS East on-ramps fails one at a time.
 After each failure the lowest-latency diverse pair is recomputed, and any

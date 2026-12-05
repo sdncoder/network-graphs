@@ -285,6 +285,45 @@ def lowest_delta(pairs):
     return min(pairs, key=delta_key)
 
 
+def sequential_pair(G, src, mode):
+    if mode == "single":
+        H = G.copy()
+        H.remove_nodes_from(CLOUDS)
+        dst, extra = SAME_POP, CLOUDS[TARGET][SAME_POP]
+    else:
+        H = G.copy()
+        H.remove_nodes_from([c for c in CLOUDS if c != TARGET])
+        dst, extra = TARGET, 0.0
+    pa = nx.shortest_path(H, src, dst, weight="latency_ms")
+    R = H.copy()
+    R.remove_edges_from(zip(pa, pa[1:]))
+    interior = pa[1:-1]
+    if mode == "dual":
+        interior = [n for n in pa[1:] if n != TARGET]
+    R.remove_nodes_from(interior)
+    pb = nx.shortest_path(R, src, dst, weight="latency_ms")
+    ca, cb = path_cost(H, pa) + extra, path_cost(H, pb) + extra
+    if mode == "single":
+        pa, pb = pa + [TARGET], pb + [TARGET]
+    return dict(scenario="No failure", kind="baseline", failed=[], site=src,
+                mode=mode, over=False, delta_rtt=2 * (cb - ca),
+                pair=((pa, ca), (pb, cb)))
+
+
+def report_sequential(G, w):
+    w(f"Source {SOURCE}: lowest-latency Path A, then lowest-latency Path B "
+      "diverse from A (no failure, RTT)")
+    w("-" * 64)
+    for mode in ("single", "dual"):
+        r = sequential_pair(G, SOURCE, mode)
+        (pa, ca), (pb, cb) = r["pair"]
+        w(f"{MODE_SHORT[mode]:<22} delta {r['delta_rtt']:6.2f} ms  "
+          f"A {2*ca:5.1f} ms  B {2*cb:5.1f} ms")
+        w(f"      A: {' -> '.join(pa)}")
+        w(f"      B: {' -> '.join(pb)}")
+    w("")
+
+
 def report_source(G, w):
     w(f"Source {SOURCE}: lowest-latency vs. lowest-delta diverse pair "
       f"(no failure, RTT)")
@@ -320,6 +359,7 @@ def report(G, single, dual):
       "RTT = 2 x one-way.")
     w("")
     report_source(G, w)
+    report_sequential(G, w)
     report_mode(G, single, w)
     report_mode(G, dual, w)
     return "\n".join(L) + "\n"
@@ -516,6 +556,29 @@ def draw_source(G, mode, out):
     print(f"Saved {out}")
 
 
+def draw_sequential(G, out):
+    fig, axes = plt.subplots(1, 2, figsize=(22, 7.8))
+    for ax, mode in zip(axes, ("single", "dual")):
+        r = sequential_pair(G, SOURCE, mode)
+        draw_case(ax, G, r)
+        ax.set_title(f"{MODE_SHORT[mode]}: {r['delta_rtt']:.1f} ms RTT delta",
+                     fontsize=13, pad=8)
+    fig.legend(handles=legend_handles("single"), loc="lower right",
+               bbox_to_anchor=(0.995, 0.03), fontsize=10)
+    fig.suptitle(f"{SOURCE} to {TARGET}, no failure: lowest-latency Path A, "
+                 "then lowest-latency Path B diverse from A",
+                 fontsize=16, y=0.99)
+    fig.text(0.5, 0.01,
+             "Path A = lowest-latency path. Path B = lowest-latency path after "
+             "removing Path A's links and transit sites. "
+             "RTT = 2 × estimated one-way fiber propagation.",
+             ha="center", fontsize=10, color="#555555")
+    plt.tight_layout(rect=(0, 0.03, 1, 0.95))
+    plt.savefig(out, dpi=170, facecolor="white")
+    plt.close(fig)
+    print(f"Saved {out}")
+
+
 def draw_over(G, rows, out):
     mode = rows[0]["mode"]
     over = sorted((r for r in rows if r["over"]),
@@ -563,6 +626,7 @@ def main():
     tag = SOURCE.lower()
     draw_source(G, "single", f"{out_dir}/{name}_{tag}_single_pop.png")
     draw_source(G, "dual", f"{out_dir}/{name}_{tag}_dual_pop.png")
+    draw_sequential(G, f"{out_dir}/{name}_{tag}_sequential.png")
     draw_over(G, single, f"{out_dir}/{name}_fail_single_pop.png")
     draw_over(G, dual, f"{out_dir}/{name}_fail_dual_pop.png")
 
