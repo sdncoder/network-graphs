@@ -1,5 +1,5 @@
 """
-SRLG failure and latency (NetworkX), sanitized
+Link failure and latency (NetworkX), sanitized
 
 A 13-site backbone core with two AWS cloud on-ramps (formerly "backbone6").
 Sites are anonymized as A1-A13, numbered west to east (then north to south)
@@ -8,11 +8,10 @@ across the schematic.
   - AWS East homed to A13 and A12
   - AWS West homed to A3 and A2
 
-The model fails links one at a time, then fails each SRLG (a group of links
-that share a physical risk, such as a conduit, and so fail together). After
-every failure it finds, for each site, the best pair of diverse A/B paths to
-AWS East on what is left of the network, and flags every pair whose
-round-trip latency delta (B - A) is over 60 ms.
+The model fails each link one at a time. After every failure it finds, for
+each site, the best pair of diverse A/B paths to AWS East on what is left of
+the network, and flags every pair whose round-trip latency delta (B - A) is
+over 60 ms.
 
 Latency
   Each link carries an estimated one-way latency, pre-computed from the real
@@ -33,22 +32,15 @@ Diverse A/B paths
   flow on a node-split graph). Path A is the faster, Path B the slower;
   delta = B - A.
 
-SRLGs
-  The SRLGs in SRLGS are SAMPLE groups for modelling, not real conduit data.
-  Each groups links that leave the same metro in the same direction, most
-  with near-identical latency (a sign of a shared route). Replace them with
-  real SRLG data when it is available.
-
 Outputs
-  1. srlg_failure_latency_model.png - topology, latency on every link and the
-     sample SRLGs
-  2. srlg_failure_latency_worst.png - every failure that pushes a site's A/B
-     RTT delta over the threshold, one panel per case
+  1. link_failure_latency_model.png - topology with latency on every link
+  2. link_failure_latency_worst.png - every link failure that pushes a
+     site's A/B RTT delta over the threshold, one panel per case
   3. report.txt                     - full test results
 
 Usage
   pip install networkx matplotlib
-  python srlg_failure_latency.py [model.png] [worst.png] [report.txt]
+  python link_failure_latency.py [model.png] [worst.png] [report.txt]
 """
 
 import math
@@ -83,25 +75,6 @@ CLOUDS = {
     "AWS East": {"A13": 2.239, "A12": 9.542},
     "AWS West": {"A2": 8.386, "A3": 8.763},
 }
-
-# SAMPLE shared-risk link groups (not real conduit data).
-# name -> (description, [links])
-SRLGS = {
-    "SRLG-1": ("A1 eastbound (A1-A3 and A1-A4, same 9.5 ms route)",
-               [("A1", "A3"), ("A1", "A4")]),
-    "SRLG-2": ("A3/A4 metro eastbound",
-               [("A3", "A6"), ("A4", "A10")]),
-    "SRLG-3": ("A6 eastbound",
-               [("A6", "A11"), ("A6", "A13")]),
-    "SRLG-4": ("A7 eastbound",
-               [("A7", "A9"), ("A7", "A12")]),
-    "SRLG-5": ("A9 to the A8/A11 metro (same 5.43 ms route)",
-               [("A9", "A8"), ("A9", "A11")]),
-    "SRLG-6": ("A10/A13 metro to A8 (same 2.2 ms route)",
-               [("A10", "A8"), ("A13", "A8")]),
-}
-SRLG_COLORS = ["#e377c2", "#ff7f0e", "#2ca02c", "#9467bd", "#17becf",
-               "#bcbd22"]
 
 # Schematic positions (not geographic)
 SITE_POS = {
@@ -200,30 +173,16 @@ def diverse_pair(G, src, dst):
     return tuple((p, path_cost(G, p)) for p in paths)
 
 
-def shared_srlgs(pa, pb):
-    """SRLGs with at least one link on Path A and one on Path B."""
-    ea = {key(a, b) for a, b in zip(pa, pa[1:])}
-    eb = {key(a, b) for a, b in zip(pb, pb[1:])}
-    out = []
-    for name, (_, links) in SRLGS.items():
-        ks = {key(*l) for l in links}
-        if ks & ea and ks & eb:
-            out.append(name)
-    return out
-
 # ---------------------------------------------------------------- tests
 
 
 def scenarios(G):
-    """(name, kind, [failed links]) for baseline, every single link and
-    every SRLG."""
+    """(name, kind, [failed links]) for baseline and every single link."""
     out = [("No failure", "baseline", [])]
     for u, v, d in G.edges(data=True):
         if d["role"] == "cloud" and TARGET not in (u, v):
             continue                     # AWS West links don't affect East
         out.append((f"Link {link_name((u, v))}", "link", [(u, v)]))
-    for name, (_, links) in SRLGS.items():
-        out.append((name, "srlg", list(links)))
     return out
 
 
@@ -251,28 +210,21 @@ def run_tests(G):
 def report(G, rows):
     L = []
     w = L.append
-    w("SRLG failure and latency: diverse A/B paths to AWS East")
+    w("Link failure and latency: diverse A/B paths to AWS East")
     w("=" * 64)
     w(f"Sites: {len(SITE_POS)}   Backbone links: {len(LINKS)}   "
       f"AWS East on-ramps: {', '.join(CLOUDS[TARGET])}")
     w(f"Threshold: A/B round-trip delta > {DELTA_LIMIT_RTT_MS:.0f} ms")
     w("Latency is estimated fiber propagation; RTT = 2 x one-way.")
-    w("SRLGs are SAMPLE groups, not real conduit data.")
-    w("")
-
-    w("Sample SRLGs")
-    for name, (desc, links) in SRLGS.items():
-        w(f"  {name}  {', '.join(link_name(l) for l in links):<16} {desc}")
     w("")
 
     w("Baseline (no failure): diverse A/B paths, RTT")
-    w(f"  {'Site':<5}{'A ms':>7}{'B ms':>7}{'Delta':>7}  Shared SRLG")
+    w(f"  {'Site':<5}{'A ms':>7}{'B ms':>7}{'Delta':>7}")
     for r in rows:
         if r["kind"] != "baseline":
             continue
         (pa, ca), (pb, cb) = r["pair"]
-        sh = ", ".join(shared_srlgs(pa, pb)) or "-"
-        w(f"  {r['site']:<5}{2*ca:7.1f}{2*cb:7.1f}{r['delta_rtt']:7.1f}  {sh}")
+        w(f"  {r['site']:<5}{2*ca:7.1f}{2*cb:7.1f}{r['delta_rtt']:7.1f}")
     w("")
 
     over = sorted((r for r in rows if r["over"]),
@@ -364,7 +316,7 @@ def footer():
             f"{FIBER_US_PER_KM} µs/km fiber propagation (one-way), excludes "
             "equipment and queueing delay.   AWS East (us-east-1) homed to "
             f"{', '.join(CLOUDS['AWS East'])}   ·   AWS West (us-west-2) homed "
-            f"to {', '.join(CLOUDS['AWS West'])}.   SRLGs are sample groups.")
+            f"to {', '.join(CLOUDS['AWS West'])}")
 
 
 def draw_model(G, out):
@@ -375,12 +327,6 @@ def draw_model(G, out):
 
     fig, ax = plt.subplots(figsize=(18, 11))
     ax.set_aspect("equal")
-    handles = []
-    for (name, (desc, links)), col in zip(SRLGS.items(), SRLG_COLORS):
-        nx.draw_networkx_edges(G, pos, edgelist=links, ax=ax, edge_color=col,
-                               width=11, alpha=0.45)
-        handles.append(Line2D([], [], color=col, lw=8, alpha=0.6,
-                              label=f"{name}: {desc}"))
     nx.draw_networkx_edges(G, pos, edgelist=cl, ax=ax, edge_color=CLOUD_LINK,
                            width=1.8)
     nx.draw_networkx_edges(G, pos, edgelist=bb, ax=ax, edge_color=DARK,
@@ -394,11 +340,8 @@ def draw_model(G, out):
         col = CLOUD_LINK if G.edges[u, v]["role"] == "cloud" else DARK
         edge_label(ax, pos, u, v, G.edges[u, v]["latency_ms"], col)
 
-    ax.legend(handles=handles, loc="lower left", fontsize=9,
-              title="Sample SRLGs (links that fail together)",
-              title_fontsize=9.5, framealpha=0.95)
-    ax.set_title("SRLG failure and latency — 13-site backbone + AWS East / "
-                 "West (estimated one-way latency, sample SRLGs)",
+    ax.set_title("Link failure and latency — 13-site backbone + AWS East / "
+                 "West (estimated one-way latency)",
                  fontsize=15, pad=14)
     fig.text(0.5, 0.02, footer(), ha="center", fontsize=9, color="#555555")
     ax.axis("off")
@@ -457,10 +400,7 @@ def draw_case(ax, G, r):
     ax.text(0.01, 0.02, box, transform=ax.transAxes, family="monospace",
             fontsize=8.5, va="bottom",
             bbox=dict(boxstyle="round,pad=0.45", fc="white", ec="#777777"))
-    what = r["scenario"]
-    if r["kind"] == "srlg":
-        what += f" ({', '.join(link_name(f) for f in failed)})"
-    ax.set_title(f"{what} down — site {r['site']}: "
+    ax.set_title(f"{r['scenario']} down — site {r['site']}: "
                  f"{r['delta_rtt']:.1f} ms RTT delta", fontsize=11.5, pad=8)
     ax.set_aspect("equal")
     ax.axis("off")
@@ -494,7 +434,7 @@ def draw_over(G, rows, out):
     fig.text(0.5, 0.005,
              "Diverse = no shared links, transit sites or AWS on-ramp, "
              "recomputed after each failure. RTT = 2 × estimated one-way "
-             "fiber propagation. SRLGs are sample groups.",
+             "fiber propagation.",
              ha="center", fontsize=10, color="#555555")
     plt.tight_layout(rect=(0, 0.015, 1, 0.97))
     plt.savefig(out, dpi=170, facecolor="white")
@@ -506,9 +446,9 @@ def draw_over(G, rows, out):
 
 def main():
     out_model = sys.argv[1] if len(sys.argv) > 1 \
-        else "srlg_failure_latency_model.png"
+        else "link_failure_latency_model.png"
     out_worst = sys.argv[2] if len(sys.argv) > 2 \
-        else "srlg_failure_latency_worst.png"
+        else "link_failure_latency_worst.png"
     out_report = sys.argv[3] if len(sys.argv) > 3 else "report.txt"
 
     G = build_graph()

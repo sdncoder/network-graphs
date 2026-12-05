@@ -1,49 +1,36 @@
-SRLG failure and latency: diverse A/B paths to AWS East
+Link failure and latency: diverse A/B paths to AWS East
 ================================================================
 Sites: 13   Backbone links: 24   AWS East on-ramps: A13, A12
 Threshold: A/B round-trip delta > 60 ms
 Latency is estimated fiber propagation; RTT = 2 x one-way.
-SRLGs are SAMPLE groups, not real conduit data.
-
-Sample SRLGs
-  SRLG-1  A1-A3, A1-A4     A1 eastbound (A1-A3 and A1-A4, same 9.5 ms route)
-  SRLG-2  A3-A6, A4-A10    A3/A4 metro eastbound
-  SRLG-3  A6-A11, A6-A13   A6 eastbound
-  SRLG-4  A7-A9, A7-A12    A7 eastbound
-  SRLG-5  A8-A9, A9-A11    A9 to the A8/A11 metro (same 5.43 ms route)
-  SRLG-6  A8-A10, A8-A13   A10/A13 metro to A8 (same 2.2 ms route)
 
 Baseline (no failure): diverse A/B paths, RTT
-  Site    A ms   B ms  Delta  Shared SRLG
-  A1      56.8   73.3   16.5  -
-  A2      54.8   67.0   12.2  -
-  A3      37.8   57.1   19.3  -
-  A4      37.7   56.9   19.1  -
-  A5      35.5   43.5    8.0  -
-  A6      19.0   43.6   24.6  -
-  A7      34.2   38.9    4.7  SRLG-4
-  A8       8.9   38.2   29.3  -
-  A9      19.8   31.5   11.7  -
-  A10      4.6   42.5   37.9  -
-  A11      9.0   38.2   29.2  -
-  A12     19.1   28.1    9.0  -
-  A13      4.5   42.7   38.2  -
+  Site    A ms   B ms  Delta
+  A1      56.8   73.3   16.5
+  A2      54.8   67.0   12.2
+  A3      37.8   57.1   19.3
+  A4      37.7   56.9   19.1
+  A5      35.5   43.5    8.0
+  A6      19.0   43.6   24.6
+  A7      34.2   38.9    4.7
+  A8       8.9   38.2   29.3
+  A9      19.8   31.5   11.7
+  A10      4.6   42.5   37.9
+  A11      9.0   38.2   29.2
+  A12     19.1   28.1    9.0
+  A13      4.5   42.7   38.2
 
-Failures that push A/B RTT delta over 60 ms: 3
+Failures that push A/B RTT delta over 60 ms: 2
   Link A8-A10  site A10  delta  85.3 ms   (A   4.6 ms, B  90.0 ms)
-      A: A10 -> A13 -> AWS East
-      B: A10 -> A4 -> A5 -> A7 -> A12 -> AWS East
-  SRLG-6       site A10  delta  85.3 ms   (A   4.6 ms, B  90.0 ms)
       A: A10 -> A13 -> AWS East
       B: A10 -> A4 -> A5 -> A7 -> A12 -> AWS East
   Link A10-A13 site A10  delta  76.7 ms   (A  13.3 ms, B  90.0 ms)
       A: A10 -> A8 -> A13 -> AWS East
       B: A10 -> A4 -> A5 -> A7 -> A12 -> AWS East
 
-Failures that leave a site with no diverse pair to AWS East: 27
+Failures that leave a site with no diverse pair to AWS East: 26
   Link A12-AWS East  A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13
   Link A13-AWS East  A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13
-  SRLG-1             A1
 
 Worst A/B RTT delta per failure (all scenarios)
   Scenario          Site   Delta ms
@@ -72,9 +59,3 @@ Worst A/B RTT delta per failure (all scenarios)
   Link A9-A12       A13        38.2
   Link A10-A13      A10        76.7  OVER
   Link A11-A12      A13        42.4
-  SRLG-1            A13        38.2
-  SRLG-2            A13        38.2
-  SRLG-3            A13        38.2
-  SRLG-4            A13        38.2
-  SRLG-5            A13        38.2
-  SRLG-6            A10        85.3  OVER
