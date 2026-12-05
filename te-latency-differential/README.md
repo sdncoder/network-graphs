@@ -1,10 +1,14 @@
 # Traffic-engineered latency differential analysis
 
-NetworkX failure tests on a 13-site backbone (formerly *backbone6*) with two
-AWS cloud on-ramps. The model fails every link one at a time. After each
-failure it recomputes every site's diverse A/B
-paths to **AWS East** and flags any pair whose **round-trip latency delta is
-over 60 ms**.
+NetworkX latency analysis of a 13-site backbone (formerly *backbone6*) with
+two AWS cloud on-ramps, in two parts:
+
+1. **No-failure analysis:** with every link up, each site's best
+   (lowest-latency) pair of diverse A/B paths to **AWS East**, and the latency
+   differential between them.
+2. **Failure analysis:** fail every link one at a time, recompute each site's
+   diverse A/B paths, and flag any pair whose **round-trip latency delta is
+   over 60 ms**.
 
 Sites are anonymized as **A1–A13**, numbered west to east (then north to
 south). Positions are schematic, not geographic.
@@ -25,20 +29,50 @@ south). Positions are schematic, not geographic.
 | AWS East | us-east-1 | A13, A12 |
 | AWS West | us-west-2 | A2, A3 |
 
-## Failure tests
+## Diverse A/B paths
+
+For each site, the script finds the lowest-total-latency pair of paths to AWS
+East that share **no links, no transit sites and no AWS on-ramp**
+(Suurballe-style min-cost flow on a node-split graph). Path A is the faster
+path, Path B the slower one, and the differential (delta) is B − A. Latencies
+below are round-trip (RTT = 2 × one-way).
+
+## 1. No-failure analysis
+
+With every link up, the A/B differential ranges from 4.7 ms (A7) to **38.2 ms
+(A13)**. No site is near the 60 ms threshold.
+
+| Site | Path A (RTT) | Path B (RTT) | Delta |
+|---|---|---|---|
+| **A13** | 4.5 ms: A13 → AWS East | 42.7 ms: A13 → A8 → A11 → A12 → AWS East | **38.2 ms** |
+| A10 | 4.6 ms: A10 → A13 → AWS East | 42.5 ms: A10 → A8 → A11 → A12 → AWS East | 37.9 ms |
+| A8 | 8.9 ms: A8 → A13 → AWS East | 38.2 ms: A8 → A11 → A12 → AWS East | 29.3 ms |
+| A11 | 9.0 ms: A11 → A8 → A13 → AWS East | 38.2 ms: A11 → A12 → AWS East | 29.2 ms |
+| A6 | 19.0 ms: A6 → A13 → AWS East | 43.6 ms: A6 → A9 → A12 → AWS East | 24.6 ms |
+| A3 | 37.8 ms: A3 → A6 → A13 → AWS East | 57.1 ms: A3 → A4 → A5 → A7 → A12 → AWS East | 19.3 ms |
+| A4 | 37.7 ms: A4 → A10 → A13 → AWS East | 56.9 ms: A4 → A5 → A7 → A12 → AWS East | 19.1 ms |
+| A1 | 56.8 ms: A1 → A3 → A6 → A13 → AWS East | 73.3 ms: A1 → A2 → A7 → A12 → AWS East | 16.5 ms |
+| A2 | 54.8 ms: A2 → A3 → A6 → A13 → AWS East | 67.0 ms: A2 → A7 → A12 → AWS East | 12.2 ms |
+| A9 | 19.8 ms: A9 → A8 → A13 → AWS East | 31.5 ms: A9 → A12 → AWS East | 11.7 ms |
+| A12 | 19.1 ms: A12 → AWS East | 28.1 ms: A12 → A11 → A8 → A13 → AWS East | 9.0 ms |
+| A5 | 35.5 ms: A5 → A6 → A13 → AWS East | 43.5 ms: A5 → A7 → A12 → AWS East | 8.0 ms |
+| A7 | 34.2 ms: A7 → A9 → A8 → A13 → AWS East | 38.9 ms: A7 → A12 → AWS East | 4.7 ms |
+
+Every pair splits across the two AWS East on-ramps: one path lands at A13
+(2.2 ms one-way to AWS East) and the other at A12 (9.5 ms). Sites closest to
+A13 (A13, A10, A8, A11) have the largest differential, because their Path A
+is very short and their Path B has to cross to A12.
+
+![No failure: largest A/B differential](te_latency_differential_baseline.png)
+
+## 2. Failure analysis
 
 | Test | Scenarios |
 |---|---|
-| Baseline | No failure |
 | Single link | Each of the 24 backbone links and both AWS East on-ramps, one at a time |
 
-For every scenario and every site, the script finds the lowest-total-latency
-pair of paths to AWS East that share **no links, no transit sites and no AWS
-on-ramp** (Suurballe-style min-cost flow on a node-split graph), using only
-the links still up. Path A is the faster path, Path B the slower one, and the
-delta is B − A.
-
-## Results
+After each failure the diverse A/B pair is recomputed using only the links
+still up.
 
 ### Failures over 60 ms RTT delta
 
@@ -53,8 +87,8 @@ and around the south of the network.
 
 ![Failures over 60 ms RTT delta](te_latency_differential_worst.png)
 
-With no failure, the largest delta is 38.2 ms RTT (A13). The worst single-link
-failure outside A10 is 46.2 ms (A3, when A3-A4 is down).
+Compared with no failure, A10's delta grows from 37.9 ms to 85.3 ms. The worst
+single-link failure outside A10 is 46.2 ms (A3, when A3-A4 is down).
 
 ### Other finding
 
@@ -83,7 +117,7 @@ region.
 
 ```bash
 pip install networkx matplotlib
-python te_latency_differential.py te_latency_differential_model.png te_latency_differential_worst.png report.txt
+python te_latency_differential.py te_latency_differential_model.png te_latency_differential_baseline.png te_latency_differential_worst.png report.txt
 ```
 
 The threshold is `DELTA_LIMIT_RTT_MS` (60) and the target cloud is `TARGET`

@@ -8,7 +8,9 @@ across the schematic.
   - AWS East homed to A13 and A12
   - AWS West homed to A3 and A2
 
-The model fails each link one at a time. After every failure it finds, for
+The model first finds, with no failure, each site's best (lowest-latency)
+pair of diverse A/B paths to AWS East and the latency differential between
+them. It then fails each link one at a time. After every failure it finds, for
 each site, the best pair of diverse A/B paths to AWS East on what is left of
 the network, and flags every pair whose round-trip latency delta (B - A) is
 over 60 ms.
@@ -34,13 +36,16 @@ Diverse A/B paths
 
 Outputs
   1. te_latency_differential_model.png - topology with latency on every link
-  2. te_latency_differential_worst.png - every link failure that pushes a
+  2. te_latency_differential_baseline.png - no failure: the site with the
+     largest A/B RTT delta
+  3. te_latency_differential_worst.png - every link failure that pushes a
      site's A/B RTT delta over the threshold, one panel per case
-  3. report.txt                        - full test results
+  4. report.txt                        - full test results
 
 Usage
   pip install networkx matplotlib
-  python te_latency_differential.py [model.png] [worst.png] [report.txt]
+  python te_latency_differential.py [model.png] [baseline.png] [worst.png]
+         [report.txt]
 """
 
 import math
@@ -401,11 +406,38 @@ def draw_case(ax, G, r):
     ax.text(0.01, 0.02, box, transform=ax.transAxes, family="monospace",
             fontsize=8.5, va="bottom",
             bbox=dict(boxstyle="round,pad=0.45", fc="white", ec="#777777"))
-    ax.set_title(f"{r['scenario']} down — site {r['site']}: "
+    what = "No failure" if r["kind"] == "baseline" \
+        else f"{r['scenario']} down"
+    ax.set_title(f"{what} — site {r['site']}: "
                  f"{r['delta_rtt']:.1f} ms RTT delta", fontsize=11.5, pad=8)
     ax.set_aspect("equal")
     ax.axis("off")
     ax.margins(0.04)
+
+
+def draw_baseline(G, rows, out):
+    """No failure: the site with the largest A/B RTT delta."""
+    base = [r for r in rows if r["kind"] == "baseline" and r["pair"]]
+    top = max(base, key=lambda r: r["delta_rtt"])
+    fig, ax = plt.subplots(figsize=(14, 9))
+    draw_case(ax, G, top)
+    ax.set_title("")
+    fig.legend(handles=[
+        Line2D([], [], color=PATH_A, lw=4, label="Path A (faster)"),
+        Line2D([], [], color=PATH_B, lw=4, label="Path B (slower)"),
+    ], loc="upper right", fontsize=10)
+    fig.suptitle(f"No-failure analysis: largest diverse A/B round-trip delta "
+                 f"to {TARGET} — {top['site']} ({top['delta_rtt']:.1f} ms)",
+                 fontsize=14)
+    fig.text(0.5, 0.01,
+             "Best (lowest-latency) diverse pair per site, all links up. "
+             "Diverse = no shared links, transit sites or AWS on-ramp. "
+             "RTT = 2 × estimated one-way fiber propagation.",
+             ha="center", fontsize=9.5, color="#555555")
+    plt.tight_layout(rect=(0, 0.03, 1, 0.96))
+    plt.savefig(out, dpi=180, facecolor="white")
+    plt.close(fig)
+    print(f"Saved {out}")
 
 
 def draw_over(G, rows, out):
@@ -448,9 +480,11 @@ def draw_over(G, rows, out):
 def main():
     out_model = sys.argv[1] if len(sys.argv) > 1 \
         else "te_latency_differential_model.png"
-    out_worst = sys.argv[2] if len(sys.argv) > 2 \
+    out_base = sys.argv[2] if len(sys.argv) > 2 \
+        else "te_latency_differential_baseline.png"
+    out_worst = sys.argv[3] if len(sys.argv) > 3 \
         else "te_latency_differential_worst.png"
-    out_report = sys.argv[3] if len(sys.argv) > 3 else "report.txt"
+    out_report = sys.argv[4] if len(sys.argv) > 4 else "report.txt"
 
     G = build_graph()
     rows = run_tests(G)
@@ -461,6 +495,7 @@ def main():
     print(f"Saved {out_report}")
 
     draw_model(G, out_model)
+    draw_baseline(G, rows, out_base)
     draw_over(G, rows, out_worst)
 
 
