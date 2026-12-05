@@ -1,4 +1,4 @@
-Link failure and latency: diverse A/B paths to AWS East
+Traffic-engineered latency differential analysis: diverse A/B paths to AWS East
 ================================================================
 Sites: 13   Backbone links: 24   AWS East on-ramps: A13, A12
 Threshold: A/B round-trip delta > 60 ms

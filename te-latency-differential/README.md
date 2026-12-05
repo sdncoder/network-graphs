@@ -1,4 +1,4 @@
-# Link failure and latency
+# Traffic-engineered latency differential analysis
 
 NetworkX failure tests on a 13-site backbone (formerly *backbone6*) with two
 AWS cloud on-ramps. The model fails every link one at a time. After each
@@ -9,7 +9,7 @@ over 60 ms**.
 Sites are anonymized as **A1–A13**, numbered west to east (then north to
 south). Positions are schematic, not geographic.
 
-![Link failure and latency model](link_failure_latency_model.png)
+![Traffic-engineered latency differential analysis model](te_latency_differential_model.png)
 
 ## Topology
 
@@ -51,7 +51,7 @@ and around the south of the network.
 | Link A8-A10 | A10 | 4.6 ms: A10 → A13 → AWS East | 90.0 ms: A10 → A4 → A5 → A7 → A12 → AWS East | **85.3 ms** |
 | Link A10-A13 | A10 | 13.3 ms: A10 → A8 → A13 → AWS East | 90.0 ms: A10 → A4 → A5 → A7 → A12 → AWS East | **76.7 ms** |
 
-![Failures over 60 ms RTT delta](link_failure_latency_worst.png)
+![Failures over 60 ms RTT delta](te_latency_differential_worst.png)
 
 With no failure, the largest delta is 38.2 ms RTT (A13). The worst single-link
 failure outside A10 is 46.2 ms (A3, when A3-A4 is down).
@@ -83,7 +83,7 @@ region.
 
 ```bash
 pip install networkx matplotlib
-python link_failure_latency.py link_failure_latency_model.png link_failure_latency_worst.png report.txt
+python te_latency_differential.py te_latency_differential_model.png te_latency_differential_worst.png report.txt
 ```
 
 The threshold is `DELTA_LIMIT_RTT_MS` (60) and the target cloud is `TARGET`

@@ -1,5 +1,5 @@
 """
-Link failure and latency (NetworkX), sanitized
+Traffic-engineered latency differential analysis (NetworkX), sanitized
 
 A 13-site backbone core with two AWS cloud on-ramps (formerly "backbone6").
 Sites are anonymized as A1-A13, numbered west to east (then north to south)
@@ -33,14 +33,14 @@ Diverse A/B paths
   delta = B - A.
 
 Outputs
-  1. link_failure_latency_model.png - topology with latency on every link
-  2. link_failure_latency_worst.png - every link failure that pushes a
+  1. te_latency_differential_model.png - topology with latency on every link
+  2. te_latency_differential_worst.png - every link failure that pushes a
      site's A/B RTT delta over the threshold, one panel per case
-  3. report.txt                     - full test results
+  3. report.txt                        - full test results
 
 Usage
   pip install networkx matplotlib
-  python link_failure_latency.py [model.png] [worst.png] [report.txt]
+  python te_latency_differential.py [model.png] [worst.png] [report.txt]
 """
 
 import math
@@ -210,7 +210,7 @@ def run_tests(G):
 def report(G, rows):
     L = []
     w = L.append
-    w("Link failure and latency: diverse A/B paths to AWS East")
+    w("Traffic-engineered latency differential analysis: diverse A/B paths to AWS East")
     w("=" * 64)
     w(f"Sites: {len(SITE_POS)}   Backbone links: {len(LINKS)}   "
       f"AWS East on-ramps: {', '.join(CLOUDS[TARGET])}")
@@ -340,8 +340,9 @@ def draw_model(G, out):
         col = CLOUD_LINK if G.edges[u, v]["role"] == "cloud" else DARK
         edge_label(ax, pos, u, v, G.edges[u, v]["latency_ms"], col)
 
-    ax.set_title("Link failure and latency — 13-site backbone + AWS East / "
-                 "West (estimated one-way latency)",
+    ax.set_title("Traffic-engineered latency differential analysis — "
+                 "13-site backbone + AWS East / West "
+                 "(estimated one-way latency)",
                  fontsize=15, pad=14)
     fig.text(0.5, 0.02, footer(), ha="center", fontsize=9, color="#555555")
     ax.axis("off")
@@ -446,9 +447,9 @@ def draw_over(G, rows, out):
 
 def main():
     out_model = sys.argv[1] if len(sys.argv) > 1 \
-        else "link_failure_latency_model.png"
+        else "te_latency_differential_model.png"
     out_worst = sys.argv[2] if len(sys.argv) > 2 \
-        else "link_failure_latency_worst.png"
+        else "te_latency_differential_worst.png"
     out_report = sys.argv[3] if len(sys.argv) > 3 else "report.txt"
 
     G = build_graph()
