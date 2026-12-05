@@ -127,15 +127,32 @@ def scenarios(G):
     return out
 
 
-def run_tests(G):
+def pair_for(H, s, mode):
+    if mode == "dual":
+        return diverse_pair(H, s, TARGET)
+    if not H.has_edge(SAME_POP, TARGET):
+        return None
+    onramp = H.edges[SAME_POP, TARGET]["latency_ms"]
+    B = H.copy()
+    B.remove_nodes_from(CLOUDS)
+    pair = diverse_pair(B, s, SAME_POP)
+    if pair is None:
+        return None
+    (pa, ca), (pb, cb) = pair
+    return ((pa + [TARGET], ca + onramp), (pb + [TARGET], cb + onramp))
+
+
+def run_tests(G, mode):
     rows = []
     for scen, kind, failed in scenarios(G):
         H = G.copy()
         H.remove_edges_from(failed)
         for s in SITE_POS:
-            pair = diverse_pair(H, s, TARGET)
+            if mode == "single" and s == SAME_POP:
+                continue
+            pair = pair_for(H, s, mode)
             row = dict(scenario=scen, kind=kind, failed=failed, site=s,
-                       pair=pair)
+                       pair=pair, mode=mode)
             if pair:
                 (pa, ca), (pb, cb) = pair
                 row["delta_rtt"] = 2 * (cb - ca)
@@ -147,77 +164,41 @@ def run_tests(G):
     return rows
 
 
-def same_pop_rows(G, pop=SAME_POP):
-    H = G.copy()
-    H.remove_nodes_from(CLOUDS)
-    onramp = CLOUDS[TARGET][pop]
-    rows = []
-    for s in SITE_POS:
-        if s == pop:
-            continue
-        pair = diverse_pair(H, s, pop)
-        if pair is None:
-            rows.append(dict(site=s, pair=None, delta_rtt=None))
-            continue
-        (pa, ca), (pb, cb) = pair
-        rows.append(dict(
-            scenario="No failure", kind="same_pop", failed=[], site=s,
-            pair=((pa + [TARGET], ca + onramp), (pb + [TARGET], cb + onramp)),
-            delta_rtt=2 * (cb - ca), over=False))
-    return rows
+MODE_NAME = {
+    "single": f"Single POP: A and B both egress at {SAME_POP}",
+    "dual": "Dual POP: A and B egress at " + " and ".join(CLOUDS[TARGET]),
+}
 
 
-def report(G, rows, same_rows):
-    L = []
-    w = L.append
-    w("Traffic-engineered latency differential analysis: diverse A/B paths to AWS East")
-    w("=" * 64)
-    w(f"Sites: {len(SITE_POS)}   Backbone links: {len(LINKS)}   "
-      f"AWS East on-ramps: {', '.join(CLOUDS[TARGET])}")
-    w(f"Threshold: A/B round-trip delta > {DELTA_LIMIT_RTT_MS:.0f} ms")
-    w("Latency is estimated fiber propagation; RTT = 2 x one-way.")
-    w("")
+MODE_SHORT = {
+    "single": f"Single POP ({SAME_POP})",
+    "dual": "Dual POP (" + " + ".join(CLOUDS[TARGET]) + ")",
+}
 
-    w("Baseline (no failure): diverse A/B paths, RTT")
-    w(f"  {'Site':<5}{'A ms':>7}{'B ms':>7}{'Delta':>7}")
-    for r in rows:
-        if r["kind"] != "baseline":
-            continue
-        (pa, ca), (pb, cb) = r["pair"]
-        w(f"  {r['site']:<5}{2*ca:7.1f}{2*cb:7.1f}{r['delta_rtt']:7.1f}")
-    w("")
 
-    w(f"Same POP (no failure): both paths egress to {TARGET} at "
-      f"{SAME_POP}, RTT")
-    w(f"  {'Site':<5}{'A ms':>7}{'B ms':>7}{'Delta':>7}"
-      f"{'Split':>7}  (Split = delta with A/B on different on-ramps)")
-    split = {r["site"]: r["delta_rtt"] for r in rows
-             if r["kind"] == "baseline"}
-    for r in sorted(same_rows, key=lambda r: -(r["delta_rtt"] or 0)):
+def report_mode(G, rows, w):
+    mode = rows[0]["mode"]
+    w(MODE_NAME[mode])
+    w("-" * 64)
+    w("No failure (RTT)")
+    w(f"  {'Site':<5}{'A ms':>7}{'B ms':>7}{'Delta':>7}  Paths")
+    base = [r for r in rows if r["kind"] == "baseline"]
+    for r in sorted(base, key=lambda r: -(r["delta_rtt"] or 0)):
         if r["pair"] is None:
-            w(f"  {r['site']:<5} no diverse pair to {SAME_POP}")
+            w(f"  {r['site']:<5} no diverse pair")
             continue
         (pa, ca), (pb, cb) = r["pair"]
         w(f"  {r['site']:<5}{2*ca:7.1f}{2*cb:7.1f}{r['delta_rtt']:7.1f}"
-          f"{split[r['site']]:7.1f}")
-    for r in sorted(same_rows, key=lambda r: -(r["delta_rtt"] or 0)):
-        if r["pair"] is None:
-            continue
-        (pa, ca), (pb, cb) = r["pair"]
-        w(f"  {r['site']:<5}A: {' -> '.join(pa)}")
-        w(f"       B: {' -> '.join(pb)}")
-    w(f"  {SAME_POP} is the egress POP itself and is not listed. Both paths "
-      f"share the {SAME_POP}-{TARGET} on-ramp, so a single on-ramp or "
-      f"{SAME_POP} failure takes down A and B.")
+          f"  A: {' -> '.join(pa)}")
+        w(f"  {'':<26}B: {' -> '.join(pb)}")
     w("")
 
     over = sorted((r for r in rows if r["over"]),
                   key=lambda r: -r["delta_rtt"])
-    w(f"Failures that push A/B RTT delta over {DELTA_LIMIT_RTT_MS:.0f} ms: "
-      f"{len(over)}")
+    w(f"Link failures over {DELTA_LIMIT_RTT_MS:.0f} ms RTT delta: {len(over)}")
     for r in over:
         (pa, ca), (pb, cb) = r["pair"]
-        w(f"  {r['scenario']:<12} site {r['site']:<4} "
+        w(f"  {r['scenario']:<16} site {r['site']:<4} "
           f"delta {r['delta_rtt']:5.1f} ms   "
           f"(A {2*ca:5.1f} ms, B {2*cb:5.1f} ms)")
         w(f"      A: {' -> '.join(pa)}")
@@ -225,8 +206,7 @@ def report(G, rows, same_rows):
     w("")
 
     lost = [r for r in rows if r["pair"] is None]
-    w(f"Failures that leave a site with no diverse pair to AWS East: "
-      f"{len(lost)}")
+    w(f"Link failures that leave a site with no diverse pair: {len(lost)}")
     by_scen = {}
     for r in lost:
         by_scen.setdefault(r["scenario"], []).append(r["site"])
@@ -234,16 +214,35 @@ def report(G, rows, same_rows):
         w(f"  {scen:<18} {', '.join(sites)}")
     w("")
 
-    w("Worst A/B RTT delta per failure (all scenarios)")
+    w("Worst A/B RTT delta per scenario")
     w(f"  {'Scenario':<18}{'Site':<6}{'Delta ms':>9}")
     for scen, kind, _ in scenarios(G):
         rs = [r for r in rows if r["scenario"] == scen and r["pair"]]
         if not rs:
+            w(f"  {scen:<18}{'-':<6}{'no pair':>9}")
             continue
         top = max(rs, key=lambda r: r["delta_rtt"])
         flag = "  OVER" if top["over"] else ""
         w(f"  {scen:<18}{top['site']:<6}{top['delta_rtt']:9.1f}{flag}")
+    w("")
+
+
+def report(G, single, dual):
+    L = []
+    w = L.append
+    w("Traffic-engineered latency differential analysis: diverse A/B paths "
+      f"to {TARGET}")
+    w("=" * 64)
+    w(f"Sites: {len(SITE_POS)}   Backbone links: {len(LINKS)}   "
+      f"{TARGET} on-ramps: {', '.join(CLOUDS[TARGET])}")
+    w(f"Threshold: A/B round-trip delta > {DELTA_LIMIT_RTT_MS:.0f} ms")
+    w("Best path = lowest latency. Latency is estimated fiber propagation; "
+      "RTT = 2 x one-way.")
+    w("")
+    report_mode(G, single, w)
+    report_mode(G, dual, w)
     return "\n".join(L) + "\n"
+
 
 
 CLOUD_FILL, CLOUD_EDGE, CLOUD_LINK = "#e6e6e6", "#7a7a7a", "#2f6fb5"
@@ -400,48 +399,32 @@ def draw_case(ax, G, r):
     ax.margins(0.04)
 
 
-def draw_baseline(G, rows, out):
+def legend_handles(mode, failed=False):
+    h = [Line2D([], [], color=PATH_A, lw=4, label="Path A (faster)"),
+         Line2D([], [], color=PATH_B, lw=4, label="Path B (slower)")]
+    if mode == "single":
+        h.append(Line2D([], [], color=SHARED, lw=5,
+                        label=f"Shared egress ({SAME_POP} on-ramp)"))
+    if failed:
+        h.append(Line2D([], [], color=FAIL, lw=2.5, ls="--",
+                        label="Failed link"))
+    return h
+
+
+def draw_nofail(G, rows, out):
+    mode = rows[0]["mode"]
     base = [r for r in rows if r["kind"] == "baseline" and r["pair"]]
     top = max(base, key=lambda r: r["delta_rtt"])
     fig, ax = plt.subplots(figsize=(14, 9))
     draw_case(ax, G, top)
     ax.set_title("")
-    fig.legend(handles=[
-        Line2D([], [], color=PATH_A, lw=4, label="Path A (faster)"),
-        Line2D([], [], color=PATH_B, lw=4, label="Path B (slower)"),
-    ], loc="upper right", fontsize=10)
-    fig.suptitle(f"No-failure analysis: largest diverse A/B round-trip delta "
-                 f"to {TARGET} — {top['site']} ({top['delta_rtt']:.1f} ms)",
+    fig.legend(handles=legend_handles(mode), loc="lower right",
+               bbox_to_anchor=(0.99, 0.04), fontsize=10)
+    fig.suptitle(f"{MODE_SHORT[mode]}, no failure: largest A/B round-trip "
+                 f"delta {top['site']} ({top['delta_rtt']:.1f} ms)",
                  fontsize=14)
     fig.text(0.5, 0.01,
-             "Best (lowest-latency) diverse pair per site, all links up. "
-             "Diverse = no shared links, transit sites or AWS on-ramp. "
-             "RTT = 2 × estimated one-way fiber propagation.",
-             ha="center", fontsize=9.5, color="#555555")
-    plt.tight_layout(rect=(0, 0.03, 1, 0.96))
-    plt.savefig(out, dpi=180, facecolor="white")
-    plt.close(fig)
-    print(f"Saved {out}")
-
-
-def draw_same_pop(G, same_rows, out):
-    top = max((r for r in same_rows if r["pair"]),
-              key=lambda r: r["delta_rtt"])
-    fig, ax = plt.subplots(figsize=(14, 9))
-    draw_case(ax, G, top)
-    ax.set_title("")
-    fig.legend(handles=[
-        Line2D([], [], color=PATH_A, lw=4, label="Path A (faster)"),
-        Line2D([], [], color=PATH_B, lw=4, label="Path B (slower)"),
-        Line2D([], [], color=SHARED, lw=5,
-               label=f"Shared egress ({SAME_POP} on-ramp)"),
-    ], loc="lower right", bbox_to_anchor=(0.99, 0.04), fontsize=10)
-    fig.suptitle(f"Same-POP egress at {SAME_POP} (no failure): largest A/B "
-                 f"round-trip delta — {top['site']} "
-                 f"({top['delta_rtt']:.1f} ms)", fontsize=14)
-    fig.text(0.5, 0.01,
-             f"Best diverse backbone pair per site to {SAME_POP}, all links "
-             f"up; both paths share the {SAME_POP}-{TARGET} on-ramp. "
+             "Lowest-latency diverse pair per site, all links up. "
              "RTT = 2 × estimated one-way fiber propagation.",
              ha="center", fontsize=9.5, color="#555555")
     plt.tight_layout(rect=(0, 0.03, 1, 0.96))
@@ -451,6 +434,7 @@ def draw_same_pop(G, same_rows, out):
 
 
 def draw_over(G, rows, out):
+    mode = rows[0]["mode"]
     over = sorted((r for r in rows if r["over"]),
                   key=lambda r: -r["delta_rtt"])
     if not over:
@@ -459,56 +443,44 @@ def draw_over(G, rows, out):
     n = len(over)
     cols = 1 if n == 1 else 2
     nrows = math.ceil(n / cols)
-    fig, axes = plt.subplots(nrows, cols, figsize=(11 * cols, 7.2 * nrows),
-                             squeeze=False)
+    size = (14, 9.2) if n == 1 else (11 * cols, 7.2 * nrows)
+    fig, axes = plt.subplots(nrows, cols, figsize=size, squeeze=False)
     for ax, r in zip(axes.flat, over):
         draw_case(ax, G, r)
     for ax in list(axes.flat)[n:]:
         ax.axis("off")
-
-    fig.legend(handles=[
-        Line2D([], [], color=PATH_A, lw=4, label="Path A (faster)"),
-        Line2D([], [], color=PATH_B, lw=4, label="Path B (slower)"),
-        Line2D([], [], color=FAIL, lw=2.5, ls="--", label="Failed link"),
-    ], loc="upper right", fontsize=11)
-    fig.suptitle(f"Failures that push the diverse A/B round-trip delta to "
-                 f"{TARGET} over {DELTA_LIMIT_RTT_MS:.0f} ms ({n} cases)",
-                 fontsize=16, y=0.995)
+    fig.legend(handles=legend_handles(mode, failed=True), loc="lower right",
+               bbox_to_anchor=(0.995, 0.025), fontsize=10)
+    fig.suptitle(f"{MODE_SHORT[mode]}: link failures over "
+                 f"{DELTA_LIMIT_RTT_MS:.0f} ms A/B round-trip delta "
+                 f"({n} case{'s' if n > 1 else ''})", fontsize=15, y=0.995)
     fig.text(0.5, 0.005,
-             "Diverse = no shared links, transit sites or AWS on-ramp, "
-             "recomputed after each failure. RTT = 2 × estimated one-way "
-             "fiber propagation.",
+             "Lowest-latency diverse pair recomputed after each failure. "
+             "RTT = 2 × estimated one-way fiber propagation.",
              ha="center", fontsize=10, color="#555555")
-    plt.tight_layout(rect=(0, 0.015, 1, 0.97))
+    plt.tight_layout(rect=(0, 0.015, 1, 0.94))
     plt.savefig(out, dpi=170, facecolor="white")
     plt.close(fig)
     print(f"Saved {out}")
 
 
 def main():
-    out_model = sys.argv[1] if len(sys.argv) > 1 \
-        else "te_latency_differential_model.png"
-    out_base = sys.argv[2] if len(sys.argv) > 2 \
-        else "te_latency_differential_baseline.png"
-    out_same = sys.argv[3] if len(sys.argv) > 3 \
-        else "te_latency_differential_same_pop.png"
-    out_worst = sys.argv[4] if len(sys.argv) > 4 \
-        else "te_latency_differential_worst.png"
-    out_report = sys.argv[5] if len(sys.argv) > 5 else "report.txt"
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else "."
+    name = "te_latency_differential"
 
     G = build_graph()
-    rows = run_tests(G)
-    same_rows = same_pop_rows(G)
-    text = report(G, rows, same_rows)
+    single = run_tests(G, "single")
+    dual = run_tests(G, "dual")
+    text = report(G, single, dual)
     print(text)
-    with open(out_report, "w", encoding="utf-8") as f:
+    with open(f"{out_dir}/report.txt", "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"Saved {out_report}")
 
-    draw_model(G, out_model)
-    draw_baseline(G, rows, out_base)
-    draw_same_pop(G, same_rows, out_same)
-    draw_over(G, rows, out_worst)
+    draw_model(G, f"{out_dir}/{name}_model.png")
+    draw_nofail(G, single, f"{out_dir}/{name}_nofail_single_pop.png")
+    draw_nofail(G, dual, f"{out_dir}/{name}_nofail_dual_pop.png")
+    draw_over(G, single, f"{out_dir}/{name}_fail_single_pop.png")
+    draw_over(G, dual, f"{out_dir}/{name}_fail_dual_pop.png")
 
 
 if __name__ == "__main__":
