@@ -7,21 +7,6 @@ diverse pair with lowest combined latency.
  
 ![Traffic-engineered latency differential analysis model](te_latency_differential_model.png)
 
-## Topology
-
-**Python:** data `LINKS`, `CLOUDS`, `SITE_POS`, `CLOUD_POS`; graph `build_graph()`; drawing `draw_model()` → `te_latency_differential_model.png`.
-
-| Element | Count | Style |
-|---|---|---|
-| Backbone sites | 13 (A1–A13) | White nodes, labelled |
-| AWS East / AWS West | 2 | Grey cloud shapes |
-| Backbone links | 24 | Dark lines, labelled with estimated one-way latency |
-| AWS links | 4 | Blue lines, labelled with estimated one-way latency |
-
-| Cloud | Assumed region | Homed to |
-|---|---|---|
-| AWS East | us-east-1 | A13, A12 |
-| AWS West | us-west-2 | A2, A3 |
 
 ## Diverse A/B paths
 
