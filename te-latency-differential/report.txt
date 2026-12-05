@@ -4,6 +4,36 @@ Sites: 13   Backbone links: 24   AWS East on-ramps: A13, A12
 Threshold: A/B round-trip delta > 60 ms
 Best path = lowest latency. Latency is estimated fiber propagation; RTT = 2 x one-way.
 
+Source A6: lowest-latency vs. lowest-delta diverse pair (no failure, RTT)
+----------------------------------------------------------------
+Single POP: A and B both egress at A13  (393 diverse pairs)
+  Lowest latency  delta   1.63 ms  A  19.0 ms  B  20.6 ms
+      A: A6 -> A13 -> AWS East
+      B: A6 -> A11 -> A8 -> A13 -> AWS East
+  Lowest delta    delta   1.50 ms  A  55.3 ms  B  56.8 ms
+      A: A6 -> A5 -> A7 -> A9 -> A11 -> A8 -> A13 -> AWS East
+      B: A6 -> A3 -> A4 -> A10 -> A13 -> AWS East
+  Five lowest-delta pairs
+      1.50  A  55.3 A6-A5-A7-A9-A11-A8-A13-AWS East   B  56.8 A6-A3-A4-A10-A13-AWS East
+      1.52  A  55.3 A6-A5-A7-A9-A8-A13-AWS East   B  56.8 A6-A3-A4-A10-A13-AWS East
+      1.63  A  19.0 A6-A13-AWS East   B  20.6 A6-A11-A8-A13-AWS East
+      1.63  A  19.0 A6-A13-AWS East   B  20.6 A6-A11-A8-A10-A13-AWS East
+      3.96  A  90.7 A6-A5-A7-A12-A11-A9-A8-A13-AWS East   B  94.7 A6-A3-A1-A4-A10-A13-AWS East
+
+Dual POP: A and B egress at A13 and A12  (434 diverse pairs)
+  Lowest latency  delta  24.61 ms  A  19.0 ms  B  43.6 ms
+      A: A6 -> A13 -> AWS East
+      B: A6 -> A9 -> A12 -> AWS East
+  Lowest delta    delta   0.10 ms  A  65.4 ms  B  65.5 ms
+      A: A6 -> A9 -> A7 -> A12 -> AWS East
+      B: A6 -> A3 -> A4 -> A10 -> A8 -> A13 -> AWS East
+  Five lowest-delta pairs
+      0.10  A  65.4 A6-A9-A7-A12-AWS East   B  65.5 A6-A3-A4-A10-A8-A13-AWS East
+      0.41  A  75.8 A6-A11-A9-A7-A12-AWS East   B  76.2 A6-A5-A4-A10-A8-A13-AWS East
+      1.54  A  65.5 A6-A3-A4-A10-A8-A13-AWS East   B  67.0 A6-A5-A7-A9-A12-AWS East
+      2.20  A  65.4 A6-A9-A7-A12-AWS East   B  67.6 A6-A5-A4-A10-A13-AWS East
+      2.77  A  54.0 A6-A11-A8-A9-A12-AWS East   B  56.8 A6-A3-A4-A10-A13-AWS East
+
 Single POP: A and B both egress at A13
 ----------------------------------------------------------------
 No failure (RTT)

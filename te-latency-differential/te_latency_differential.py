@@ -10,6 +10,7 @@ ROUTE_FACTOR = 1.3
 FIBER_US_PER_KM = 4.9
 TARGET = "AWS East"
 SAME_POP = "A13"
+SOURCE = "A6"
 DELTA_LIMIT_RTT_MS = 60.0
 
 
@@ -227,6 +228,85 @@ def report_mode(G, rows, w):
     w("")
 
 
+def source_pairs(G, src, mode):
+    B = G.copy()
+    B.remove_nodes_from(CLOUDS)
+    onramp = CLOUDS[TARGET]
+
+    def paths(pop):
+        out = []
+        for p in nx.all_simple_paths(B, src, pop):
+            if mode == "dual" and any(n in CLOUDS[TARGET] for n in p[1:-1]):
+                continue
+            out.append((path_cost(B, p) + onramp[pop], p + [TARGET]))
+        return out
+
+    def edges(p):
+        return {key(a, b) for a, b in zip(p, p[1:])}
+
+    def diverse(p, q):
+        if mode == "single":
+            return not (set(p[1:-2]) & set(q[1:-2])) and \
+                not ((edges(p) & edges(q)) - {key(SAME_POP, TARGET)})
+        return not (set(p[1:-1]) & set(q[1:-1])) and \
+            not (edges(p) & edges(q))
+
+    if mode == "single":
+        p13 = paths(SAME_POP)
+        cands = [(a, b) for i, a in enumerate(p13) for b in p13[i + 1:]]
+    else:
+        pops = list(CLOUDS[TARGET])
+        cands = [(a, b) for a in paths(pops[0]) for b in paths(pops[1])]
+    pairs = []
+    for a, b in cands:
+        if diverse(a[1], b[1]):
+            lo, hi = sorted([a, b])
+            pairs.append(dict(
+                scenario="No failure", kind="baseline", failed=[], site=src,
+                mode=mode, over=False, delta_rtt=2 * (hi[0] - lo[0]),
+                pair=((lo[1], lo[0]), (hi[1], hi[0]))))
+    return pairs
+
+
+def hops(r):
+    return len(r["pair"][0][0]) + len(r["pair"][1][0])
+
+
+def delta_key(r):
+    return (round(r["delta_rtt"], 6), round(r["pair"][1][1], 6), hops(r))
+
+
+def lowest_latency(pairs):
+    return min(pairs, key=lambda r: (
+        round(r["pair"][0][1] + r["pair"][1][1], 6), hops(r)))
+
+
+def lowest_delta(pairs):
+    return min(pairs, key=delta_key)
+
+
+def report_source(G, w):
+    w(f"Source {SOURCE}: lowest-latency vs. lowest-delta diverse pair "
+      f"(no failure, RTT)")
+    w("-" * 64)
+    for mode in ("single", "dual"):
+        pairs = source_pairs(G, SOURCE, mode)
+        w(f"{MODE_NAME[mode]}  ({len(pairs)} diverse pairs)")
+        for label, r in (("Lowest latency", lowest_latency(pairs)),
+                         ("Lowest delta", lowest_delta(pairs))):
+            (pa, ca), (pb, cb) = r["pair"]
+            w(f"  {label:<15} delta {r['delta_rtt']:6.2f} ms  "
+              f"A {2*ca:5.1f} ms  B {2*cb:5.1f} ms")
+            w(f"      A: {' -> '.join(pa)}")
+            w(f"      B: {' -> '.join(pb)}")
+        w("  Five lowest-delta pairs")
+        for r in sorted(pairs, key=delta_key)[:5]:
+            (pa, ca), (pb, cb) = r["pair"]
+            w(f"    {r['delta_rtt']:6.2f}  A {2*ca:5.1f} {'-'.join(pa)}"
+              f"   B {2*cb:5.1f} {'-'.join(pb)}")
+        w("")
+
+
 def report(G, single, dual):
     L = []
     w = L.append
@@ -239,6 +319,7 @@ def report(G, single, dual):
     w("Best path = lowest latency. Latency is estimated fiber propagation; "
       "RTT = 2 x one-way.")
     w("")
+    report_source(G, w)
     report_mode(G, single, w)
     report_mode(G, dual, w)
     return "\n".join(L) + "\n"
@@ -411,24 +492,26 @@ def legend_handles(mode, failed=False):
     return h
 
 
-def draw_nofail(G, rows, out):
-    mode = rows[0]["mode"]
-    base = [r for r in rows if r["kind"] == "baseline" and r["pair"]]
-    top = max(base, key=lambda r: r["delta_rtt"])
-    fig, ax = plt.subplots(figsize=(14, 9))
-    draw_case(ax, G, top)
-    ax.set_title("")
+def draw_source(G, mode, out):
+    pairs = source_pairs(G, SOURCE, mode)
+    picks = (("Lowest latency", lowest_latency(pairs)),
+             ("Lowest delta", lowest_delta(pairs)))
+    fig, axes = plt.subplots(1, 2, figsize=(22, 7.8))
+    for ax, (label, r) in zip(axes, picks):
+        draw_case(ax, G, r)
+        ax.set_title(f"{label}: {r['delta_rtt']:.1f} ms RTT delta",
+                     fontsize=13, pad=8)
     fig.legend(handles=legend_handles(mode), loc="lower right",
-               bbox_to_anchor=(0.99, 0.04), fontsize=10)
-    fig.suptitle(f"{MODE_SHORT[mode]}, no failure: largest A/B round-trip "
-                 f"delta {top['site']} ({top['delta_rtt']:.1f} ms)",
-                 fontsize=14)
+               bbox_to_anchor=(0.995, 0.03), fontsize=10)
+    fig.suptitle(f"{SOURCE} to {TARGET}, {MODE_SHORT[mode]}, no failure: "
+                 "lowest-latency vs. lowest-delta diverse A/B pair",
+                 fontsize=16, y=0.99)
     fig.text(0.5, 0.01,
-             "Lowest-latency diverse pair per site, all links up. "
+             "Every diverse pair from the source was enumerated. "
              "RTT = 2 × estimated one-way fiber propagation.",
-             ha="center", fontsize=9.5, color="#555555")
-    plt.tight_layout(rect=(0, 0.03, 1, 0.96))
-    plt.savefig(out, dpi=180, facecolor="white")
+             ha="center", fontsize=10, color="#555555")
+    plt.tight_layout(rect=(0, 0.03, 1, 0.95))
+    plt.savefig(out, dpi=170, facecolor="white")
     plt.close(fig)
     print(f"Saved {out}")
 
@@ -477,8 +560,9 @@ def main():
         f.write(text)
 
     draw_model(G, f"{out_dir}/{name}_model.png")
-    draw_nofail(G, single, f"{out_dir}/{name}_nofail_single_pop.png")
-    draw_nofail(G, dual, f"{out_dir}/{name}_nofail_dual_pop.png")
+    tag = SOURCE.lower()
+    draw_source(G, "single", f"{out_dir}/{name}_{tag}_single_pop.png")
+    draw_source(G, "dual", f"{out_dir}/{name}_{tag}_dual_pop.png")
     draw_over(G, single, f"{out_dir}/{name}_fail_single_pop.png")
     draw_over(G, dual, f"{out_dir}/{name}_fail_dual_pop.png")
 

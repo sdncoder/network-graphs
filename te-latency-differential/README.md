@@ -1,7 +1,8 @@
 # Traffic-engineered latency differential analysis
 
 How far apart in latency are a site's two diverse paths (A and B) to AWS East,
-and which link failures push that gap past **60 ms round-trip**? Each case is
+how small can that gap be made from A6, and which link failures push it past
+**60 ms round-trip**? Each case is
 run two ways: with both paths exiting to AWS at **one POP (A13)**, and with
 the paths exiting at **two POPs (A13 and A12)**.
 
@@ -24,72 +25,64 @@ Full results are in [report.txt](report.txt).
 **Python:** `LINKS`, `CLOUDS`, `SITE_POS`, `CLOUD_POS`, `build_graph()`,
 `draw_model()`.
 
-## 2. Diverse A/B paths (no failure)
+## 2. Diverse A/B paths from A6 (no failure)
 
-For each site, the model finds the lowest-latency pair of paths to AWS East
-that share no links and no transit sites (min-cost flow, `diverse_pair()`).
-Path A is the faster path, Path B the slower one, and the **delta is B − A**.
+Source site: **A6**. The model lists every diverse pair of paths from A6 to
+AWS East (no shared links or transit sites) and picks two:
+
+- **Lowest latency:** the pair with the lowest combined A + B latency
+- **Lowest delta:** the pair with the smallest gap between A and B
+  (B − A)
+
+Path A is the faster path, Path B the slower one. All values are round-trip.
 
 ### Single POP: A and B both exit at A13
 
-Both paths reach A13 by different backbone routes, then share A13's on-ramp to
-AWS East. A13 itself isn't listed, since it is the exit POP.
+393 diverse pairs. Both paths share A13's on-ramp to AWS East.
 
-| Site | Path A (RTT) | Path B (RTT) | Delta |
+| Pick | Path A (RTT) | Path B (RTT) | Delta |
 |---|---|---|---|
-| **A11** | 9.0 ms: A11 → A8 → A13 | 30.6 ms: A11 → A6 → A13 | **21.6 ms** |
-| A12 | 28.1 ms: A12 → A11 → A8 → A13 | 43.5 ms: A12 → A9 → A6 → A13 | 15.4 ms |
-| A9 | 19.8 ms: A9 → A8 → A13 | 31.1 ms: A9 → A6 → A13 | 11.2 ms |
-| A10 | 4.6 ms: A10 → A13 | 13.3 ms: A10 → A8 → A13 | 8.6 ms |
-| A2 | 54.8 ms: A2 → A3 → A6 → A13 | 62.3 ms: A2 → A7 → A9 → A8 → A13 | 7.5 ms |
-| A7 | 34.2 ms: A7 → A9 → A8 → A13 | 40.1 ms: A7 → A5 → A6 → A13 | 5.9 ms |
-| A5 | 35.5 ms: A5 → A6 → A13 | 38.8 ms: A5 → A7 → A9 → A8 → A13 | 3.3 ms |
-| A6 | 19.0 ms: A6 → A13 | 20.6 ms: A6 → A11 → A8 → A13 | 1.6 ms |
-| A4 | 37.7 ms: A4 → A10 → A13 | 38.1 ms: A4 → A3 → A6 → A13 | 0.3 ms |
-| A3 | 37.8 ms: A3 → A6 → A13 | 38.0 ms: A3 → A4 → A10 → A13 | 0.2 ms |
-| A1 | 56.8 ms: A1 → A3 → A6 → A13 | 56.8 ms: A1 → A4 → A10 → A13 | 0.0 ms |
-| A8 | 8.9 ms: A8 → A10 → A13 | 8.9 ms: A8 → A13 | 0.0 ms |
+| Lowest latency | 19.0 ms: A6 → A13 | 20.6 ms: A6 → A11 → A8 → A13 | 1.6 ms |
+| **Lowest delta** | 55.3 ms: A6 → A5 → A7 → A9 → A11 → A8 → A13 | 56.8 ms: A6 → A3 → A4 → A10 → A13 | **1.5 ms** |
 
 All paths end A13 → AWS East.
 
-![Single POP, no failure](te_latency_differential_nofail_single_pop.png)
+![A6, single POP](te_latency_differential_a6_single_pop.png)
+
+The lowest-delta pair saves only 0.1 ms of delta but adds about 36 ms to both
+paths. With a single POP, the lowest-latency pair is already almost balanced.
 
 ### Dual POP: A and B exit at A13 and A12
 
-The two paths also use different AWS East on-ramps, so they share nothing.
+434 diverse pairs. One path exits at A13, the other at A12, so the paths
+share nothing.
 
-| Site | Path A (RTT) | Path B (RTT) | Delta |
+| Pick | Path A (RTT) | Path B (RTT) | Delta |
 |---|---|---|---|
-| **A13** | 4.5 ms: A13 → AWS East | 42.7 ms: A13 → A8 → A11 → A12 → AWS East | **38.2 ms** |
-| A10 | 4.6 ms: A10 → A13 → AWS East | 42.5 ms: A10 → A8 → A11 → A12 → AWS East | 37.9 ms |
-| A8 | 8.9 ms: A8 → A13 → AWS East | 38.2 ms: A8 → A11 → A12 → AWS East | 29.3 ms |
-| A11 | 9.0 ms: A11 → A8 → A13 → AWS East | 38.2 ms: A11 → A12 → AWS East | 29.2 ms |
-| A6 | 19.0 ms: A6 → A13 → AWS East | 43.6 ms: A6 → A9 → A12 → AWS East | 24.6 ms |
-| A3 | 37.8 ms: A3 → A6 → A13 → AWS East | 57.1 ms: A3 → A4 → A5 → A7 → A12 → AWS East | 19.3 ms |
-| A4 | 37.7 ms: A4 → A10 → A13 → AWS East | 56.9 ms: A4 → A5 → A7 → A12 → AWS East | 19.1 ms |
-| A1 | 56.8 ms: A1 → A3 → A6 → A13 → AWS East | 73.3 ms: A1 → A2 → A7 → A12 → AWS East | 16.5 ms |
-| A2 | 54.8 ms: A2 → A3 → A6 → A13 → AWS East | 67.0 ms: A2 → A7 → A12 → AWS East | 12.2 ms |
-| A9 | 19.8 ms: A9 → A8 → A13 → AWS East | 31.5 ms: A9 → A12 → AWS East | 11.7 ms |
-| A12 | 19.1 ms: A12 → AWS East | 28.1 ms: A12 → A11 → A8 → A13 → AWS East | 9.0 ms |
-| A5 | 35.5 ms: A5 → A6 → A13 → AWS East | 43.5 ms: A5 → A7 → A12 → AWS East | 8.0 ms |
-| A7 | 34.2 ms: A7 → A9 → A8 → A13 → AWS East | 38.9 ms: A7 → A12 → AWS East | 4.7 ms |
+| Lowest latency | 19.0 ms: A6 → A13 → AWS East | 43.6 ms: A6 → A9 → A12 → AWS East | 24.6 ms |
+| **Lowest delta** | 65.4 ms: A6 → A9 → A7 → A12 → AWS East | 65.5 ms: A6 → A3 → A4 → A10 → A8 → A13 → AWS East | **0.1 ms** |
 
-![Dual POP, no failure](te_latency_differential_nofail_dual_pop.png)
+![A6, dual POP](te_latency_differential_a6_dual_pop.png)
 
-### Single vs. dual POP
+With two POPs, the paths can be balanced to 0.1 ms, but only by routing both
+the long way round: each path is about 65 ms, compared with 19.0 ms for the
+fastest path. If B is held at its fastest dual-POP latency (43.6 ms), the
+smallest delta possible is 23.0 ms.
+
+### Single vs. dual POP from A6
 
 | | Single POP (A13) | Dual POP (A13 + A12) |
 |---|---|---|
-| Largest delta | 21.6 ms (A11) | 38.2 ms (A13) |
-| Sites under 1 ms delta | 4 (A1, A3, A4, A8) | 0 |
-| Shared risk | A and B share the A13 on-ramp | None |
+| Lowest-latency pair delta | 1.6 ms (19.0 / 20.6 ms) | 24.6 ms (19.0 / 43.6 ms) |
+| Lowest-delta pair delta | 1.5 ms (55.3 / 56.8 ms) | 0.1 ms (65.4 / 65.5 ms) |
+| Shared risk | A13 on-ramp | None |
 
-A single exit POP keeps A and B closer in latency because both pay the same
-2.2 ms on-ramp. Dual POP is fully diverse, but every Path B that lands on A12
-pays its longer 9.5 ms on-ramp.
+[report.txt](report.txt) also lists the five lowest-delta pairs for each, and
+the lowest-latency pair for every site.
 
-**Python:** `diverse_pair()`, `pair_for()`, `run_tests()` (no-failure
-scenario), `report()`, `draw_nofail()`, `draw_case()`.
+**Python:** `SOURCE` (A6), `source_pairs()` (lists every diverse pair),
+`lowest_latency()`, `lowest_delta()`, `report_source()`, `draw_source()`,
+`draw_case()`.
 
 ## 3. Failure analysis: 60 ms differential
 
@@ -129,7 +122,7 @@ on-ramp fails, no site has a diverse pair**, since AWS East has only two.
 - **Dual POP survives an on-ramp loss** on a single path, but not with
   diversity. A third AWS East on-ramp would fix that.
 
-**Python:** `scenarios()` (one link down at a time), `run_tests()` (threshold
+**Python:** `scenarios()` (one link down at a time), `diverse_pair()`, `pair_for()`, `run_tests()` (threshold
 `DELTA_LIMIT_RTT_MS`), `report()`, `draw_over()`, `draw_case()`.
 
 ## Run
@@ -139,5 +132,5 @@ pip install networkx matplotlib
 python te_latency_differential.py [output_dir]
 ```
 
-Settings at the top of the script: `TARGET` (AWS East), `SAME_POP` (A13) and
-`DELTA_LIMIT_RTT_MS` (60).
+Settings at the top of the script: `TARGET` (AWS East), `SAME_POP` (A13),
+`SOURCE` (A6) and `DELTA_LIMIT_RTT_MS` (60).
