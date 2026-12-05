@@ -98,7 +98,7 @@ A13 is the egress POP itself and isn't listed.
 ![Same-POP egress at A13: largest A/B differential](te_latency_differential_same_pop.png)
 
 **Trade-off.** Egressing at the same POP shrinks the differential at 10 of 12
-sites (A3, A4 and A1 go from about 17–19 ms to under 1 ms). But A and B now
+sites (A3, A4 and A1 go from 16–19 ms to under 1 ms). But A and B now
 share the A13 on-ramp, so a failure of A13 or its AWS East link takes down
 both paths. A12 and A7 get worse, because their Path B has to cross the
 network to reach A13 instead of using the nearby A12 on-ramp.
