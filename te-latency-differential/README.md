@@ -1,5 +1,7 @@
 # Traffic-engineered latency differential analysis
 
+**No IGP metrics, latency only** 
+_diverse_pair()_ - diverse pair with lowest combined latency  
 NetworkX latency analysis:  
 
 1. **No-failure analysis:** lowest latency, no link failures.  A/B diversity.  
