@@ -1,20 +1,12 @@
 # Traffic-engineered latency differential analysis
 
-NetworkX latency analysis of a 13-site backbone (formerly *backbone6*) with
-two AWS cloud on-ramps, in two parts:
+NetworkX latency analysis:  
 
-1. **No-failure analysis:** with every link up, each site's best
-   (lowest-latency) pair of diverse A/B paths to **AWS East**, and the latency
-   differential between them, two ways:
+1. **No-failure analysis:** lowest latency, no link failures.  A/B diversity.  
    - **1a. Same POP:** A and B both egress at A13
    - **1b. Diverse POPs:** A and B egress at different AWS East POPs
      (A13 and A12)
-2. **Failure analysis:** fail every link one at a time, recompute each site's
-   diverse A/B paths, and flag any pair whose **round-trip latency delta is
-   over 60 ms**.
-
-Sites are anonymized as **A1–A13**, numbered west to east (then north to
-south). Positions are schematic, not geographic.
+3. **Failure analysis:** single link failure with 60ms differential latency limit.  
 
 ![Traffic-engineered latency differential analysis model](te_latency_differential_model.png)
 
