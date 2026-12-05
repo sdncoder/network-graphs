@@ -20,6 +20,8 @@ south). Positions are schematic, not geographic.
 
 ## Topology
 
+**Python:** data `LINKS`, `CLOUDS`, `SITE_POS`, `CLOUD_POS`; graph `build_graph()`; drawing `draw_model()` → `te_latency_differential_model.png`.
+
 | Element | Count | Style |
 |---|---|---|
 | Backbone sites | 13 (A1–A13) | White nodes, labelled |
@@ -34,6 +36,8 @@ south). Positions are schematic, not geographic.
 
 ## Diverse A/B paths
 
+**Python:** `diverse_pair()` (min-cost flow), with helpers `path_cost()`, `key()`, `link_name()`.
+
 For each site, the script finds the lowest-total-latency pair of paths that
 share **no links and no transit sites** (Suurballe-style min-cost flow on a
 node-split graph). In 1a both paths end at the same AWS East POP (A13) and
@@ -45,6 +49,8 @@ differential (delta) is B − A. Latencies below are round-trip
 ## 1. No-failure analysis
 
 ### 1a. Same POP: A and B both egress at A13
+
+**Python:** `same_pop_rows()` (uses `SAME_POP` = A13); table in `report()`; drawing `draw_same_pop()` → `te_latency_differential_same_pop.png`.
 
 Here both paths egress to AWS East at **A13**. For each site, the script finds
 the best pair of diverse backbone paths to A13, then both paths take A13's
@@ -79,6 +85,8 @@ network to reach A13 instead of using the nearby A12 on-ramp.
 
 ### 1b. Diverse POPs: A and B egress at A13 and A12
 
+**Python:** `run_tests()`, "No failure" scenario from `scenarios()`; table in `report()`; drawing `draw_baseline()` → `te_latency_differential_baseline.png`.
+
 With every link up, the A/B differential ranges from 4.7 ms (A7) to **38.2 ms
 (A13)**. No site is near the 60 ms threshold.
 
@@ -106,6 +114,8 @@ is very short and their Path B has to cross to A12.
 ![No failure: largest A/B differential](te_latency_differential_baseline.png)
 
 ## 2. Failure analysis
+
+**Python:** `scenarios()` (one link down at a time), `run_tests()` (threshold `DELTA_LIMIT_RTT_MS`); results in `report()`; drawing `draw_over()` and `draw_case()` → `te_latency_differential_worst.png`.
 
 | Test | Scenarios |
 |---|---|
@@ -141,6 +151,8 @@ The full results, including the worst delta for every scenario, are in
 
 ## Latency estimate
 
+**Python:** constants `ROUTE_FACTOR` and `FIBER_US_PER_KM`; the per-link values are already computed in `LINKS` and `CLOUDS`.
+
 Each link carries an estimated one-way propagation delay, pre-computed from
 the site locations and stored in the script (`LINKS` and `CLOUDS`):
 
@@ -152,6 +164,21 @@ RTT        = 2 × one-way
 This covers fiber propagation only. Equipment, queueing and serialization
 delay are excluded. AWS links are measured from the site to the assumed AWS
 region.
+
+## Python by section
+
+All code is in [te_latency_differential.py](te_latency_differential.py).
+
+| README section | Functions and data | Output |
+|---|---|---|
+| Topology | `LINKS`, `CLOUDS`, `SITE_POS`, `CLOUD_POS`, `build_graph()`, `draw_model()` | `te_latency_differential_model.png` |
+| Diverse A/B paths | `diverse_pair()`, `path_cost()`, `key()`, `link_name()` | — |
+| 1a. Same POP | `same_pop_rows()`, `draw_same_pop()` | `te_latency_differential_same_pop.png` |
+| 1b. Diverse POPs | `scenarios()` (No failure), `run_tests()`, `draw_baseline()` | `te_latency_differential_baseline.png` |
+| 2. Failure analysis | `scenarios()`, `run_tests()`, `draw_over()`, `draw_case()` | `te_latency_differential_worst.png` |
+| All results tables | `report()` | `report.txt` |
+| Drawing helpers | `pos_all()`, `fmt_ms()`, `draw_cloud()`, `edge_label()`, `site_labels()`, `footer()` | — |
+| Run order | `main()` | all of the above |
 
 ## Run
 

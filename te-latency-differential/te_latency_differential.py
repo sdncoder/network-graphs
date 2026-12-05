@@ -1,56 +1,3 @@
-"""
-Traffic-engineered latency differential analysis (NetworkX), sanitized
-
-A 13-site backbone core with two AWS cloud on-ramps (formerly "backbone6").
-Sites are anonymized as A1-A13, numbered west to east (then north to south)
-across the schematic.
-
-  - AWS East homed to A13 and A12
-  - AWS West homed to A3 and A2
-
-The model first finds, with no failure, each site's best (lowest-latency)
-pair of diverse A/B paths to AWS East and the latency differential between
-them, two ways: with A and B on different AWS East on-ramps, and with both
-egressing at the same POP (A13). It then fails each link one at a time. After every failure it finds, for
-each site, the best pair of diverse A/B paths to AWS East on what is left of
-the network, and flags every pair whose round-trip latency delta (B - A) is
-over 60 ms.
-
-Latency
-  Each link carries an estimated one-way latency, pre-computed from the real
-  site locations (not published) with:
-
-    latency_ms = great_circle_km * ROUTE_FACTOR * FIBER_US_PER_KM / 1000
-
-  - ROUTE_FACTOR   : fiber path is longer than the straight line (1.3)
-  - FIBER_US_PER_KM: light in single-mode fiber, ~4.9 us/km (n ~= 1.468)
-  - Propagation only: excludes equipment, queueing and serialization delay
-  - AWS links are measured to an assumed region: AWS East = us-east-1,
-    AWS West = us-west-2
-  - RTT = 2 x one-way
-
-Diverse A/B paths
-  The lowest-total-latency pair of paths from a site to AWS East that share
-  no links, no transit sites and no AWS on-ramp (Suurballe-style min-cost
-  flow on a node-split graph). Path A is the faster, Path B the slower;
-  delta = B - A.
-
-Outputs
-  1. te_latency_differential_model.png - topology with latency on every link
-  2. te_latency_differential_baseline.png - no failure: the site with the
-     largest A/B RTT delta
-  3. te_latency_differential_same_pop.png - no failure, A and B both
-     egress at A13: the site with the largest A/B RTT delta
-  4. te_latency_differential_worst.png - every link failure that pushes a
-     site's A/B RTT delta over the threshold, one panel per case
-  5. report.txt                        - full test results
-
-Usage
-  pip install networkx matplotlib
-  python te_latency_differential.py [model.png] [baseline.png]
-         [same_pop.png] [worst.png] [report.txt]
-"""
-
 import math
 import sys
 
@@ -62,12 +9,10 @@ from matplotlib.patches import Circle
 ROUTE_FACTOR = 1.3
 FIBER_US_PER_KM = 4.9
 TARGET = "AWS East"
-SAME_POP = "A13"            # egress POP for the same-POP analysis
+SAME_POP = "A13"
 DELTA_LIMIT_RTT_MS = 60.0
 
-# ---------------------------------------------------------------- data
 
-# Backbone links: (site, site, estimated one-way latency in ms)
 LINKS = [
     ("A1", "A2", 3.131),   ("A1", "A3", 9.499),   ("A1", "A4", 9.556),
     ("A2", "A7", 14.054),  ("A2", "A3", 8.507),   ("A3", "A4", 0.130),
@@ -79,13 +24,11 @@ LINKS = [
     ("A9", "A12", 6.216),  ("A8", "A11", 0.014),  ("A11", "A12", 9.545),
 ]
 
-# AWS on-ramps: cloud -> {homing site: estimated one-way latency in ms}
 CLOUDS = {
     "AWS East": {"A13": 2.239, "A12": 9.542},
     "AWS West": {"A2": 8.386, "A3": 8.763},
 }
 
-# Schematic positions (not geographic)
 SITE_POS = {
     "A1": (0.0, 6.0),   "A2": (0.0, 2.0),
     "A3": (4.0, 7.0),   "A4": (4.0, 4.0),
@@ -98,15 +41,11 @@ SITE_POS = {
 }
 CLOUD_POS = {"AWS East": (17.6, 4.0), "AWS West": (-2.2, 9.2)}
 
-# Where along a link to place its latency label (0.5 = middle); shifted off
-# the midpoint where two links cross.
 LABEL_POS = {
     ("A1", "A4"): 0.30, ("A3", "A2"): 0.30, ("A4", "A10"): 0.35,
     ("A13", "A6"): 0.62, ("A11", "A6"): 0.30, ("A6", "A9"): 0.40,
     ("A6", "A5"): 0.55, ("A8", "A13"): 0.30, ("A9", "A8"): 0.40,
 }
-
-# ---------------------------------------------------------------- graph
 
 
 def build_graph():
@@ -137,9 +76,6 @@ def path_cost(G, p):
 
 
 def diverse_pair(G, src, dst):
-    """Lowest-total-latency pair of paths src -> dst sharing no links or
-    intermediate nodes (Suurballe via min-cost flow on a node-split graph).
-    Returns ((path_a, ms_a), (path_b, ms_b)) or None if no such pair."""
     D = nx.DiGraph()
     D.add_node(src, demand=-2)
     D.add_node(dst, demand=2)
@@ -154,7 +90,7 @@ def diverse_pair(G, src, dst):
         return n if n in (src, dst) else (n, "in")
 
     for u, v, d in G.edges(data=True):
-        w = round(d["latency_ms"] * 1000)            # integer microseconds
+        w = round(d["latency_ms"] * 1000)
         for a, b in ((u, v), (v, u)):
             if b != src and a != dst:
                 D.add_edge(tail(a), head(b), capacity=1, weight=w)
@@ -182,21 +118,16 @@ def diverse_pair(G, src, dst):
     return tuple((p, path_cost(G, p)) for p in paths)
 
 
-# ---------------------------------------------------------------- tests
-
-
 def scenarios(G):
-    """(name, kind, [failed links]) for baseline and every single link."""
     out = [("No failure", "baseline", [])]
     for u, v, d in G.edges(data=True):
         if d["role"] == "cloud" and TARGET not in (u, v):
-            continue                     # AWS West links don't affect East
+            continue
         out.append((f"Link {link_name((u, v))}", "link", [(u, v)]))
     return out
 
 
 def run_tests(G):
-    """One row per (scenario, site)."""
     rows = []
     for scen, kind, failed in scenarios(G):
         H = G.copy()
@@ -217,18 +148,13 @@ def run_tests(G):
 
 
 def same_pop_rows(G, pop=SAME_POP):
-    """No failure, both paths egress to AWS East at one POP.
-
-    For each site, the best pair of diverse backbone paths to `pop`, then
-    both paths take the pop's AWS East on-ramp. The on-ramp is shared, so
-    the delta is set only by the backbone legs."""
     H = G.copy()
     H.remove_nodes_from(CLOUDS)
     onramp = CLOUDS[TARGET][pop]
     rows = []
     for s in SITE_POS:
         if s == pop:
-            continue                 # the POP itself has no backbone legs
+            continue
         pair = diverse_pair(H, s, pop)
         if pair is None:
             rows.append(dict(site=s, pair=None, delta_rtt=None))
@@ -318,8 +244,6 @@ def report(G, rows, same_rows):
         flag = "  OVER" if top["over"] else ""
         w(f"  {scen:<18}{top['site']:<6}{top['delta_rtt']:9.1f}{flag}")
     return "\n".join(L) + "\n"
-
-# ---------------------------------------------------------------- drawing
 
 
 CLOUD_FILL, CLOUD_EDGE, CLOUD_LINK = "#e6e6e6", "#7a7a7a", "#2f6fb5"
@@ -413,7 +337,6 @@ def draw_model(G, out):
 
 
 def draw_case(ax, G, r):
-    """One failure case: failed links, Path A, Path B, RTT delta."""
     pos = pos_all()
     sites = [n for n, d in G.nodes(data=True) if d["role"] == "site"]
     (pa, ca), (pb, cb) = r["pair"]
@@ -478,7 +401,6 @@ def draw_case(ax, G, r):
 
 
 def draw_baseline(G, rows, out):
-    """No failure: the site with the largest A/B RTT delta."""
     base = [r for r in rows if r["kind"] == "baseline" and r["pair"]]
     top = max(base, key=lambda r: r["delta_rtt"])
     fig, ax = plt.subplots(figsize=(14, 9))
@@ -503,7 +425,6 @@ def draw_baseline(G, rows, out):
 
 
 def draw_same_pop(G, same_rows, out):
-    """No failure, both paths egress at SAME_POP: largest A/B RTT delta."""
     top = max((r for r in same_rows if r["pair"]),
               key=lambda r: r["delta_rtt"])
     fig, ax = plt.subplots(figsize=(14, 9))
@@ -562,8 +483,6 @@ def draw_over(G, rows, out):
     plt.savefig(out, dpi=170, facecolor="white")
     plt.close(fig)
     print(f"Saved {out}")
-
-# ---------------------------------------------------------------- main
 
 
 def main():
