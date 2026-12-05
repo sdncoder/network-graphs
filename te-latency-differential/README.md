@@ -5,7 +5,10 @@ two AWS cloud on-ramps, in two parts:
 
 1. **No-failure analysis:** with every link up, each site's best
    (lowest-latency) pair of diverse A/B paths to **AWS East**, and the latency
-   differential between them.
+   differential between them, two ways:
+   - **1a. Split on-ramps:** A and B egress at different AWS East POPs
+     (A13 and A12)
+   - **1b. Same POP:** A and B both egress at A13
 2. **Failure analysis:** fail every link one at a time, recompute each site's
    diverse A/B paths, and flag any pair whose **round-trip latency delta is
    over 60 ms**.
@@ -39,6 +42,8 @@ below are round-trip (RTT = 2 × one-way).
 
 ## 1. No-failure analysis
 
+### 1a. Split on-ramps (A13 and A12)
+
 With every link up, the A/B differential ranges from 4.7 ms (A7) to **38.2 ms
 (A13)**. No site is near the 60 ms threshold.
 
@@ -64,6 +69,39 @@ A13 (A13, A10, A8, A11) have the largest differential, because their Path A
 is very short and their Path B has to cross to A12.
 
 ![No failure: largest A/B differential](te_latency_differential_baseline.png)
+
+### 1b. Same POP: A and B both egress at A13
+
+Here both paths egress to AWS East at **A13**. For each site, the script finds
+the best pair of diverse backbone paths to A13, then both paths take A13's
+2.2 ms on-ramp. Only the backbone legs differ, so the differential drops for
+most sites. The largest is **21.6 ms (A11)**, compared with 38.2 ms with split
+on-ramps.
+
+| Site | Path A (RTT) | Path B (RTT) | Delta | Split on-ramps (1a) |
+|---|---|---|---|---|
+| **A11** | 9.0 ms: A11 → A8 → A13 → AWS East | 30.6 ms: A11 → A6 → A13 → AWS East | **21.6 ms** | 29.2 ms |
+| A12 | 28.1 ms: A12 → A11 → A8 → A13 → AWS East | 43.5 ms: A12 → A9 → A6 → A13 → AWS East | 15.4 ms | 9.0 ms |
+| A9 | 19.8 ms: A9 → A8 → A13 → AWS East | 31.1 ms: A9 → A6 → A13 → AWS East | 11.2 ms | 11.7 ms |
+| A10 | 4.6 ms: A10 → A13 → AWS East | 13.3 ms: A10 → A8 → A13 → AWS East | 8.6 ms | 37.9 ms |
+| A2 | 54.8 ms: A2 → A3 → A6 → A13 → AWS East | 62.3 ms: A2 → A7 → A9 → A8 → A13 → AWS East | 7.5 ms | 12.2 ms |
+| A7 | 34.2 ms: A7 → A9 → A8 → A13 → AWS East | 40.1 ms: A7 → A5 → A6 → A13 → AWS East | 5.9 ms | 4.7 ms |
+| A5 | 35.5 ms: A5 → A6 → A13 → AWS East | 38.8 ms: A5 → A7 → A9 → A8 → A13 → AWS East | 3.3 ms | 8.0 ms |
+| A6 | 19.0 ms: A6 → A13 → AWS East | 20.6 ms: A6 → A11 → A8 → A13 → AWS East | 1.6 ms | 24.6 ms |
+| A4 | 37.7 ms: A4 → A10 → A13 → AWS East | 38.1 ms: A4 → A3 → A6 → A13 → AWS East | 0.3 ms | 19.1 ms |
+| A3 | 37.8 ms: A3 → A6 → A13 → AWS East | 38.0 ms: A3 → A4 → A10 → A13 → AWS East | 0.2 ms | 19.3 ms |
+| A1 | 56.8 ms: A1 → A3 → A6 → A13 → AWS East | 56.8 ms: A1 → A4 → A10 → A13 → AWS East | 0.0 ms | 16.5 ms |
+| A8 | 8.9 ms: A8 → A10 → A13 → AWS East | 8.9 ms: A8 → A13 → AWS East | 0.0 ms | 29.3 ms |
+
+A13 is the egress POP itself and isn't listed.
+
+![Same-POP egress at A13: largest A/B differential](te_latency_differential_same_pop.png)
+
+**Trade-off.** Egressing at the same POP shrinks the differential at 10 of 12
+sites (A3, A4 and A1 go from about 17–19 ms to under 1 ms). But A and B now
+share the A13 on-ramp, so a failure of A13 or its AWS East link takes down
+both paths. A12 and A7 get worse, because their Path B has to cross the
+network to reach A13 instead of using the nearby A12 on-ramp.
 
 ## 2. Failure analysis
 
@@ -117,7 +155,7 @@ region.
 
 ```bash
 pip install networkx matplotlib
-python te_latency_differential.py te_latency_differential_model.png te_latency_differential_baseline.png te_latency_differential_worst.png report.txt
+python te_latency_differential.py te_latency_differential_model.png te_latency_differential_baseline.png te_latency_differential_same_pop.png te_latency_differential_worst.png report.txt
 ```
 
 The threshold is `DELTA_LIMIT_RTT_MS` (60) and the target cloud is `TARGET`
