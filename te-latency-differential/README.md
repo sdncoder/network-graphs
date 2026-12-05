@@ -1,15 +1,10 @@
 # Traffic-engineered latency differential analysis
 
-**No IGP metrics, latency only** 
-_diverse_pair()_ - diverse pair with lowest combined latency  
-NetworkX latency analysis:  
+**no IGP metrics, latency only** 
+**diverse pair with lowest combined latency** 
 
-1. **No-failure analysis:** lowest latency, no link failures.  A/B diversity.  
-   - **1a. Same POP:** A and B both egress at A13
-   - **1b. Diverse POPs:** A and B egress at different AWS East POPs
-     (A13 and A12)
-3. **Failure analysis:** single link failure with 60ms differential latency limit.  
-
+**13 node equal-link model** 
+ 
 ![Traffic-engineered latency differential analysis model](te_latency_differential_model.png)
 
 ## Topology
