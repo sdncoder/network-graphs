@@ -1,11 +1,10 @@
 # 20-node 100G backbone with four data centers
 
-NetworkX model of a 20-node backbone (**N1–N20**, every link 100G) with data
-centers at **N1, N4, N16 and N20**. The topology keeps the data centers as far
-apart as the node count allows, gives each one exactly 4 links, and gives every
-data-center pair 4 diverse paths.
-
-Positions are schematic, not geographic.
+NetworkX model of a 20-node backbone (**N1–N20**, every link 100G) on 20
+geographically diverse US metros, with data centers at **N1, N4, N16 and
+N20**. The model picks the data-center metros, gives each exactly 4 links,
+and chooses the remaining links for the lowest route km while every data-center
+pair keeps at least 2 diverse paths.
 
 ![20-node backbone](backbone_20node_model.png)
 
@@ -13,58 +12,49 @@ Positions are schematic, not geographic.
 
 | File | Purpose |
 |---|---|
-| `backbone_20node_model.py` | Builds the graph, checks every requirement, prints the report and renders the PNG. Exits non-zero if a check fails |
-| `backbone_20node_model.png`, `report.txt` | Generated drawing and report |
+| `backbone_20node_model.py` | Picks DC metros, optimizes the links, checks every requirement, prints the report and renders the map. Exits non-zero if a check fails |
+| `backbone_20node_model.png`, `report.txt` | Generated map and report (the report lists every link with its km) |
 
 ```bash
-pip install networkx matplotlib
+pip install networkx matplotlib pyshp
 python backbone-20node-dc/backbone_20node_model.py
 ```
 
-## Design
+The state outlines (Natural Earth 1:110m, public domain) download once into
+`.basemap/`. Without network access the map draws without them.
+
+## Result
 
 | Element | Detail |
 |---|---|
-| Nodes | 20: 4 data centers (blue squares) and 16 transit nodes (white circles) |
-| Links | 40 × 100G (4.0 Tb/s): 16 DC access links and 24 transit links |
-| Home nodes | Each DC links to its own 4 transit nodes. N1: N2, N3, N5, N6. N4: N7–N10. N16: N11–N14. N20: N15, N17–N19 |
-| Inter-cluster links | Every home node has one link into each of the other three clusters, so each cluster pair has 4 links |
-| Degree | Every node, DC or transit, has exactly 4 links |
+| Data centers | **N1 Seattle, N4 Chicago, N16 Albuquerque, N20 Miami**. Closest pair is 1,815 km apart |
+| Links | 34 × 100G (3.4 Tb/s), 38,851 route km |
+| DC links | Exactly 4 per DC. Denver is the only transit metro linked to two DCs (Seattle and Albuquerque) |
+| Diverse paths | Every DC pair has 2 to 4 node- and link-disjoint paths that don't pass through another DC |
+| Failures | Every DC pair stays connected after any single link or node failure, and after any two link failures |
+| Transit nodes | 3 or 4 links each |
 
-**How it is diverse.** The four home sets don't overlap and together cover all
-16 transit nodes. No transit node touches two DCs, and no DC links straight to
-another DC, so every DC pair is 3 hops apart. With 4 DCs × 4 links on 20
-nodes, 3 hops is the most separation possible.
+All checks pass. Paths, km and every link are in [report.txt](report.txt).
 
-**How it is optimized.** Any one-to-one pairing of two clusters' home nodes
-gives those two DCs 4 node-disjoint 3-hop paths. Of the 24 possible pairings
-for each cluster pair, the model picks the one with the shortest total link
-length, then the fewest crossings (`_cluster_matching`).
+## How it is built
 
-## Results
-
-All checks pass (full output in [report.txt](report.txt)).
-
-| Check | Result |
-|---|---|
-| R1–R3, R5: 20 nodes, all 100G, DCs at N1/N4/N16/N20, 4 links per DC | Pass |
-| R4: no DC–DC link, no shared transit neighbor, DC pairs ≥ 3 hops apart | Pass |
-| R6: diverse paths per DC pair, not transiting another DC | **4** node- and link-disjoint paths for all 6 pairs (2 required). Shortest diverse pair is 3 + 3 hops for every pair |
-| Single link or transit node failure | Every DC pair stays connected |
-| Backbone connectivity | 4-node-connected; diameter 3 hops |
+1. **DC metros.** Of all 4-metro sets, take the one whose closest pair is
+   farthest apart, where each DC can also get 4 links that don't run through
+   another metro. (Boston and Washington DC can't: their links would run
+   through New York or each other.)
+2. **DC links.** Min-cost flow gives each DC its 4 links: fewest transit
+   metros shared between DCs first, then lowest km.
+3. **Transit links.** Start from every link up to 2,600 route km that doesn't
+   run through a third metro, then remove links longest first while every
+   requirement still holds. Removing any further link would break one.
 
 ## Assumptions
 
-- **A1.** Positions are schematic. "Diverse" is measured in topology terms (shared nodes, shared links, hop distance), not in fiber routes or conduits.
-- **A2.** "Diverse paths" means node- **and** link-disjoint. DC-to-DC paths may not transit a third DC.
-- **A3.** One 100G circuit per link, no parallel circuits, link cost of 1 hop.
-- **A4.** Transit nodes are capped at 4 links, like the DCs.
-
-## Trade-off
-
-The two diagonal cluster pairs (N1–N20 and N4–N16) get 4 direct links each
-(dashed). Those 8 links are the longest in the design. If they turn out to be
-too long or costly on real routes, the diagonal pairs can drop to 2 links
-each and still keep ≥ 2 diverse paths through the neighboring clusters.
+- **A1.** 20 US metros, listed in `METROS`. Link km = great-circle km × 1.3 route factor.
+- **A2.** "Diverse DCs" means geographic spread first (largest closest-pair distance). After that, no DC-to-DC link and as few shared transit metros as geography allows.
+- **A3.** "Diverse paths" means node- **and** link-disjoint. A path between two DCs may not pass through a third DC.
+- **A4.** Every transit node has at least 3 links.
+- **A5.** One 100G circuit per link. Paths are chosen by shortest route km.
+- **A6.** No link runs straight through another metro (within 3% of the 2-hop route), because the fiber would land there.
 
 Capacity under failures is not modeled yet: it needs DC-to-DC traffic demand.

@@ -3,46 +3,86 @@
 
 Requirement checks
   [PASS] R1  20 nodes, N1..N20
-  [PASS] R2  all 40 links are 100G
+  [PASS] R2  all 34 links are 100G
   [PASS] R3  data centers at N1, N4, N16, N20
   [PASS] R5  every DC has exactly 4 links (N1=4, N4=4, N16=4, N20=4)
+  DC metros (A2): N1 Seattle, N4 Chicago, N16 Albuquerque, N20 Miami
+  DC-to-DC straight-line km: N1-N4 2,789, N1-N16 1,905, N1-N20 4,396, N4-N16 1,815, N4-N20 1,918, N16-N20 2,730
+  [PASS] R4  DCs are the 4 metros with the largest closest-pair distance that can each get 4 clean links (A2)
   [PASS] R4a no direct DC-to-DC link
-  [PASS] R4b no transit node is adjacent to two DCs (disjoint home sets)
-  [PASS] R4c every DC pair is >= 3 hops apart (min 3, the maximum possible when 4 DCs x 4 links use all 16 transit nodes)
+  [INFO] R4b transit metros linked to two DCs: 1 (N7 Denver), the fewest possible without a DC link running through another metro (A6)
+  [INFO] R4c DC-to-DC hops: N1-N4 4, N1-N16 2, N1-N20 4, N4-N16 3, N4-N20 3, N16-N20 3
 
 R6  Diverse paths between DC pairs (other DCs excluded as transit)
-  [PASS]  N1-N4  node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N1 - N2 - N7 - N4
-         secondary (3 hops): N1 - N5 - N9 - N4
-  [PASS]  N1-N16 node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N1 - N2 - N11 - N16
-         secondary (3 hops): N1 - N3 - N12 - N16
-  [PASS]  N1-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N1 - N2 - N19 - N20
-         secondary (3 hops): N1 - N6 - N15 - N20
-  [PASS]  N4-N16 node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N4 - N7 - N14 - N16
-         secondary (3 hops): N4 - N8 - N13 - N16
+  [PASS]  N1-N4  node-disjoint paths=2, link-disjoint=2, min hops=4
+         primary   (4 hops, 4,901 km): N1 - N7 - N10 - N11 - N4
+         secondary (5 hops, 6,302 km): N1 - N3 - N5 - N8 - N12 - N4
+  [PASS]  N1-N16 node-disjoint paths=2, link-disjoint=3, min hops=2
+         primary   (2 hops, 2,833 km): N1 - N7 - N16
+         secondary (3 hops, 3,446 km): N1 - N3 - N5 - N16
+  [PASS]  N1-N20 node-disjoint paths=2, link-disjoint=2, min hops=4
+         primary   (4 hops, 6,675 km): N1 - N7 - N10 - N9 - N20
+         secondary (7 hops, 8,002 km): N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+  [PASS]  N4-N16 node-disjoint paths=2, link-disjoint=2, min hops=3
+         primary   (3 hops, 2,922 km): N4 - N12 - N8 - N16
+         secondary (3 hops, 3,110 km): N4 - N11 - N10 - N16
   [PASS]  N4-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N4 - N7 - N15 - N20
-         secondary (3 hops): N4 - N8 - N17 - N20
-  [PASS] N16-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
-         primary   (3 hops): N16 - N11 - N15 - N20
-         secondary (3 hops): N16 - N13 - N18 - N20
+         primary   (3 hops, 2,550 km): N4 - N13 - N14 - N20
+         secondary (3 hops, 3,217 km): N4 - N15 - N17 - N20
+  [PASS] N16-N20 node-disjoint paths=2, link-disjoint=3, min hops=3
+         primary   (5 hops, 4,622 km): N16 - N8 - N12 - N13 - N14 - N20
+         secondary (3 hops, 4,884 km): N16 - N10 - N9 - N20
 
 Survivability
   [PASS] every DC pair stays connected after any single link failure
   [PASS] every DC pair stays connected after any single transit node failure
-  [PASS] every DC pair stays connected after any two simultaneous link failures
-  [PASS] whole backbone is 4-node-connected
+  [INFO] 0 of 561 possible double link failures cut off a DC pair
+  [PASS] whole backbone is 2-node-connected
 
 Summary
-  nodes 20, links 40 x 100G, total 4.0 Tb/s of link capacity
-  [PASS] A4  transit node degree [4] (cap 4)
-   N1 home nodes: N2, N3, N5, N6
-   N4 home nodes: N7, N8, N9, N10
-  N16 home nodes: N11, N12, N13, N14
-  N20 home nodes: N15, N17, N18, N19
-  diameter 3 hops, avg shortest path 2.07 hops
+  nodes 20, links 34 x 100G, total 3.4 Tb/s of link capacity
+  [PASS] A4  every transit node has >= 3 links (degrees [3, 4])
+  total route km 38,851
+   N1 Seattle       home nodes: N2 San Francisco (1,422 km), N3 Los Angeles (2,010 km), N6 Salt Lake City (1,464 km), N7 Denver (2,133 km)
+   N4 Chicago       home nodes: N11 Minneapolis (742 km), N12 St. Louis (549 km), N13 Nashville (832 km), N15 Cleveland (643 km)
+  N16 Albuquerque   home nodes: N5 Phoenix (689 km), N7 Denver (700 km), N8 Dallas (1,227 km), N10 Kansas City (1,507 km)
+  N20 Miami         home nodes: N9 Houston (2,024 km), N14 Atlanta (1,269 km), N17 Washington DC (1,939 km), N18 New York (2,285 km)
+
+Links (route km)
+   N1 Seattle        -  N2 San Francisco   1,422 km  100G
+   N1 Seattle        -  N3 Los Angeles     2,010 km  100G
+   N1 Seattle        -  N6 Salt Lake City  1,464 km  100G
+   N1 Seattle        -  N7 Denver          2,133 km  100G
+   N2 San Francisco  -  N3 Los Angeles       727 km  100G
+   N2 San Francisco  -  N6 Salt Lake City  1,254 km  100G
+   N3 Los Angeles    -  N5 Phoenix           747 km  100G
+   N4 Chicago        - N11 Minneapolis       742 km  100G
+   N4 Chicago        - N12 St. Louis         549 km  100G
+   N4 Chicago        - N13 Nashville         832 km  100G
+   N4 Chicago        - N15 Cleveland         643 km  100G
+   N5 Phoenix        -  N8 Dallas          1,850 km  100G
+   N5 Phoenix        - N16 Albuquerque       689 km  100G
+   N6 Salt Lake City -  N7 Denver            775 km  100G
+   N7 Denver         - N10 Kansas City     1,165 km  100G
+   N7 Denver         - N16 Albuquerque       700 km  100G
+   N8 Dallas         -  N9 Houston           471 km  100G
+   N8 Dallas         - N12 St. Louis       1,146 km  100G
+   N8 Dallas         - N16 Albuquerque     1,227 km  100G
+   N9 Houston        - N10 Kansas City     1,353 km  100G
+   N9 Houston        - N20 Miami           2,024 km  100G
+  N10 Kansas City    - N11 Minneapolis       861 km  100G
+  N10 Kansas City    - N16 Albuquerque     1,507 km  100G
+  N11 Minneapolis    - N19 Boston          2,345 km  100G
+  N12 St. Louis      - N13 Nashville         531 km  100G
+  N13 Nashville      - N14 Atlanta           449 km  100G
+  N14 Atlanta        - N17 Washington DC   1,135 km  100G
+  N14 Atlanta        - N20 Miami           1,269 km  100G
+  N15 Cleveland      - N17 Washington DC     635 km  100G
+  N15 Cleveland      - N19 Boston          1,149 km  100G
+  N17 Washington DC  - N18 New York          425 km  100G
+  N17 Washington DC  - N20 Miami           1,939 km  100G
+  N18 New York       - N19 Boston            398 km  100G
+  N18 New York       - N20 Miami           2,285 km  100G
+  diameter 6 hops, avg shortest path 2.80 hops
 
 RESULT: all requirements met
