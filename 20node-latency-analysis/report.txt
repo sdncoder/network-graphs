@@ -1,0 +1,111 @@
+20-Node Backbone: Lowest-Latency Diverse A/B Paths Between Data Centers
+=======================================================================
+
+Assumptions
+  L1 link km = great-circle km x 1.3 route factor (base model A1)
+  L2 one-way latency = 4.9 us per route km, propagation only; RTT = 2 x one-way
+  L3 A and B are node- and link-disjoint and avoid the other two DCs
+  L4 pair = lowest combined A + B latency; A is the faster path
+  L6 floor = straight-line km x 4.9 us (no route factor)
+
+Lowest-latency diverse A/B paths per DC pair (one-way ms; RTT = 2x)
+  N1-N4  Seattle - Chicago   floor 13.66 ms
+     A:  24.02 ms one-way,  48.04 ms RTT,  4,902 km, 4 hops, stretch 1.76x: N1 - N7 - N10 - N11 - N4
+     B:  30.87 ms one-way,  61.75 ms RTT,  6,301 km, 5 hops, stretch 2.26x: N1 - N3 - N5 - N8 - N12 - N4
+     B - A delta: 6.85 ms one-way, 13.71 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 24.02 ms; A is the fastest path
+     TE head-end (A first, then B): same pair
+
+  N1-N16  Seattle - Albuquerque   floor 9.33 ms
+     A:  13.88 ms one-way,  27.76 ms RTT,  2,833 km, 2 hops, stretch 1.49x: N1 - N7 - N16
+     B:  16.88 ms one-way,  33.76 ms RTT,  3,445 km, 3 hops, stretch 1.81x: N1 - N3 - N5 - N16
+     B - A delta: 3.00 ms one-way, 6.00 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 13.88 ms; A is the fastest path
+     TE head-end (A first, then B): same pair
+
+  N1-N20  Seattle - Miami   floor 21.54 ms
+     A:  32.71 ms one-way,  65.42 ms RTT,  6,676 km, 4 hops, stretch 1.52x: N1 - N7 - N10 - N9 - N20
+     B:  39.20 ms one-way,  78.41 ms RTT,  8,001 km, 7 hops, stretch 1.82x: N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+     B - A delta: 6.49 ms one-way, 12.98 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 32.71 ms; A is the fastest path
+     TE head-end (A first, then B): same pair
+
+  N4-N16  Chicago - Albuquerque   floor 8.89 ms
+     A:  14.32 ms one-way,  28.63 ms RTT,  2,922 km, 3 hops, stretch 1.61x: N4 - N12 - N8 - N16
+     B:  15.24 ms one-way,  30.48 ms RTT,  3,110 km, 3 hops, stretch 1.71x: N4 - N11 - N10 - N16
+     B - A delta: 0.93 ms one-way, 1.85 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 14.32 ms; A is the fastest path
+     TE head-end (A first, then B): same pair
+
+  N4-N20  Chicago - Miami   floor 9.40 ms
+     A:  12.50 ms one-way,  24.99 ms RTT,  2,550 km, 3 hops, stretch 1.33x: N4 - N13 - N14 - N20
+     B:  15.77 ms one-way,  31.53 ms RTT,  3,218 km, 3 hops, stretch 1.68x: N4 - N15 - N17 - N20
+     B - A delta: 3.27 ms one-way, 6.54 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 12.50 ms; A is the fastest path
+     TE head-end (A first, then B): same pair
+
+  N16-N20  Albuquerque - Miami   floor 13.38 ms
+     A:  22.65 ms one-way,  45.29 ms RTT,  4,622 km, 5 hops, stretch 1.69x: N16 - N8 - N12 - N13 - N14 - N20
+     B:  23.93 ms one-way,  47.86 ms RTT,  4,884 km, 3 hops, stretch 1.79x: N16 - N10 - N9 - N20
+     B - A delta: 1.29 ms one-way, 2.57 ms RTT
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+     fastest single path 18.24 ms; A is 4.41 ms slower than it
+     TE head-end (A first, then B): A 18.24 ms N16 - N8 - N9 - N20; B 36.24 ms N16 - N10 - N11 - N19 - N18 - N20
+
+Summary table (one-way ms)
+  pair       A ms   B ms  delta  floor  A path / B path
+  N1-N4     24.02  30.87   6.85  13.66  N1 - N7 - N10 - N11 - N4 / N1 - N3 - N5 - N8 - N12 - N4
+  N1-N16    13.88  16.88   3.00   9.33  N1 - N7 - N16 / N1 - N3 - N5 - N16
+  N1-N20    32.71  39.20   6.49  21.54  N1 - N7 - N10 - N9 - N20 / N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+  N4-N16    14.32  15.24   0.93   8.89  N4 - N12 - N8 - N16 / N4 - N11 - N10 - N16
+  N4-N20    12.50  15.77   3.27   9.40  N4 - N13 - N14 - N20 / N4 - N15 - N17 - N20
+  N16-N20   22.65  23.93   1.29  13.38  N16 - N8 - N12 - N13 - N14 - N20 / N16 - N10 - N9 - N20
+
+Link latency (one-way)
+   N1 Seattle        -  N2 San Francisco   1,422 km   6.97 ms
+   N1 Seattle        -  N3 Los Angeles     2,010 km   9.85 ms
+   N1 Seattle        -  N6 Salt Lake City  1,464 km   7.18 ms
+   N1 Seattle        -  N7 Denver          2,133 km  10.45 ms
+   N2 San Francisco  -  N3 Los Angeles       727 km   3.56 ms
+   N2 San Francisco  -  N6 Salt Lake City  1,254 km   6.15 ms
+   N3 Los Angeles    -  N5 Phoenix           747 km   3.66 ms
+   N4 Chicago        - N11 Minneapolis       742 km   3.64 ms
+   N4 Chicago        - N12 St. Louis         549 km   2.69 ms
+   N4 Chicago        - N13 Nashville         832 km   4.08 ms
+   N4 Chicago        - N15 Cleveland         643 km   3.15 ms
+   N5 Phoenix        -  N8 Dallas          1,850 km   9.06 ms
+   N5 Phoenix        - N16 Albuquerque       689 km   3.38 ms
+   N6 Salt Lake City -  N7 Denver            775 km   3.80 ms
+   N7 Denver         - N10 Kansas City     1,165 km   5.71 ms
+   N7 Denver         - N16 Albuquerque       700 km   3.43 ms
+   N8 Dallas         -  N9 Houston           471 km   2.31 ms
+   N8 Dallas         - N12 St. Louis       1,146 km   5.62 ms
+   N8 Dallas         - N16 Albuquerque     1,227 km   6.01 ms
+   N9 Houston        - N10 Kansas City     1,353 km   6.63 ms
+   N9 Houston        - N20 Miami           2,024 km   9.92 ms
+  N10 Kansas City    - N11 Minneapolis       861 km   4.22 ms
+  N10 Kansas City    - N16 Albuquerque     1,507 km   7.38 ms
+  N11 Minneapolis    - N19 Boston          2,345 km  11.49 ms
+  N12 St. Louis      - N13 Nashville         531 km   2.60 ms
+  N13 Nashville      - N14 Atlanta           449 km   2.20 ms
+  N14 Atlanta        - N17 Washington DC   1,135 km   5.56 ms
+  N14 Atlanta        - N20 Miami           1,269 km   6.22 ms
+  N15 Cleveland      - N17 Washington DC     635 km   3.11 ms
+  N15 Cleveland      - N19 Boston          1,149 km   5.63 ms
+  N17 Washington DC  - N18 New York          425 km   2.08 ms
+  N17 Washington DC  - N20 Miami           1,939 km   9.50 ms
+  N18 New York       - N19 Boston            398 km   1.95 ms
+  N18 New York       - N20 Miami           2,285 km  11.20 ms
+
+RESULT: all checks pass
