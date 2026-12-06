@@ -1,0 +1,48 @@
+20-Node 100G Backbone, Data Centers at N1, N4, N16, N20
+=======================================================
+
+Requirement checks
+  [PASS] R1  20 nodes, N1..N20
+  [PASS] R2  all 40 links are 100G
+  [PASS] R3  data centers at N1, N4, N16, N20
+  [PASS] R5  every DC has exactly 4 links (N1=4, N4=4, N16=4, N20=4)
+  [PASS] R4a no direct DC-to-DC link
+  [PASS] R4b no transit node is adjacent to two DCs (disjoint home sets)
+  [PASS] R4c every DC pair is >= 3 hops apart (min 3, the maximum possible when 4 DCs x 4 links use all 16 transit nodes)
+
+R6  Diverse paths between DC pairs (other DCs excluded as transit)
+  [PASS]  N1-N4  node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N1 - N2 - N7 - N4
+         secondary (3 hops): N1 - N5 - N9 - N4
+  [PASS]  N1-N16 node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N1 - N2 - N11 - N16
+         secondary (3 hops): N1 - N3 - N12 - N16
+  [PASS]  N1-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N1 - N2 - N19 - N20
+         secondary (3 hops): N1 - N6 - N15 - N20
+  [PASS]  N4-N16 node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N4 - N7 - N14 - N16
+         secondary (3 hops): N4 - N8 - N13 - N16
+  [PASS]  N4-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N4 - N7 - N15 - N20
+         secondary (3 hops): N4 - N8 - N17 - N20
+  [PASS] N16-N20 node-disjoint paths=4, link-disjoint=4, min hops=3
+         primary   (3 hops): N16 - N11 - N15 - N20
+         secondary (3 hops): N16 - N13 - N18 - N20
+
+Survivability
+  [PASS] every DC pair stays connected after any single link failure
+  [PASS] every DC pair stays connected after any single transit node failure
+  [PASS] every DC pair stays connected after any two simultaneous link failures
+  [PASS] whole backbone is 4-node-connected
+
+Summary
+  nodes 20, links 40 x 100G, total 4.0 Tb/s of link capacity
+  [PASS] A4  transit node degree [4] (cap 4)
+   N1 home nodes: N2, N3, N5, N6
+   N4 home nodes: N7, N8, N9, N10
+  N16 home nodes: N11, N12, N13, N14
+  N20 home nodes: N15, N17, N18, N19
+  diameter 3 hops, avg shortest path 2.07 hops
+
+RESULT: all requirements met
