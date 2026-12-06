@@ -20,8 +20,6 @@ ASSUMPTIONS (marked, not given in the request)
   L5. For comparison only, the report also shows the "TE head-end" method:
       A = fastest path, then B = fastest path left once A's links and transit
       nodes are removed. It can give a faster A but a slower (or no) B.
-  L6. Fiber floor = straight-line (great-circle) km x 4.9 us, with no route
-      factor; stretch = path latency / floor.
 
 Run:  python 20node-latency-analysis/latency_analysis.py
 """
@@ -71,11 +69,6 @@ def path_ms(g, p):
 
 def path_km(g, p):
     return sum(g.edges[x, y]["route_km"] for x, y in zip(p, p[1:]))
-
-
-def floor_ms(a, b):
-    """L6: straight-line fiber latency, no route factor."""
-    return base.gc_km(base.METROS[SITES[a]], base.METROS[SITES[b]]) * US_PER_KM / 1000
 
 
 def disjoint_pair(g, s, t, avoid):
@@ -136,7 +129,7 @@ def analyze(g):
         rows.append(dict(s=s, t=t, a=a, b=b, seq_a=sa, seq_b=sb,
                          a_ms=path_ms(g, a), b_ms=path_ms(g, b),
                          a_km=path_km(g, a), b_km=path_km(g, b),
-                         floor=floor_ms(s, t), avoid=avoid))
+                         avoid=avoid))
     return rows
 
 
@@ -158,16 +151,15 @@ def report(g, rows):
     out.append(f"  L2 one-way latency = {US_PER_KM} us per route km, propagation only; RTT = 2 x one-way")
     out.append("  L3 A and B are node- and link-disjoint and avoid the other two DCs")
     out.append("  L4 pair = lowest combined A + B latency; A is the faster path")
-    out.append("  L6 floor = straight-line km x 4.9 us (no route factor)")
     out.append("")
 
     out.append("Lowest-latency diverse A/B paths per DC pair (one-way ms; RTT = 2x)")
     for r in rows:
         s, t = r["s"], r["t"]
-        out.append(f"  {s}-{t}  {SITES[s]} - {SITES[t]}   floor {r['floor']:.2f} ms")
+        out.append(f"  {s}-{t}  {SITES[s]} - {SITES[t]}")
         for tag, p, ms, km in (("A", r["a"], r["a_ms"], r["a_km"]), ("B", r["b"], r["b_ms"], r["b_km"])):
             out.append(f"     {tag}: {ms:6.2f} ms one-way, {2*ms:6.2f} ms RTT, {km:6,.0f} km, "
-                       f"{len(p)-1} hops, stretch {ms/r['floor']:.2f}x: {fmt_path(p)}")
+                       f"{len(p)-1} hops: {fmt_path(p)}")
         out.append(f"     B - A delta: {r['b_ms']-r['a_ms']:.2f} ms one-way, {2*(r['b_ms']-r['a_ms']):.2f} ms RTT")
         check(is_diverse(r["a"], r["b"]), "A and B share no link and no transit node")
         check(not (set(r["a"] + r["b"]) & set(r["avoid"])), "neither path transits another DC")
@@ -187,10 +179,10 @@ def report(g, rows):
         out.append("")
 
     out.append("Summary table (RTT ms = 2 x one-way; delta = B RTT - A RTT)")
-    out.append(f"  {'pair':<8} {'A RTT':>6} {'B RTT':>6} {'RTT delta':>9} {'floor RTT':>9}  A path / B path")
+    out.append(f"  {'pair':<8} {'A RTT':>6} {'B RTT':>6} {'RTT delta':>9}  A path / B path")
     for r in rows:
         out.append(f"  {r['s']+'-'+r['t']:<8} {2*r['a_ms']:6.1f} {2*r['b_ms']:6.1f} "
-                   f"{2*(r['b_ms']-r['a_ms']):9.1f} {2*r['floor']:9.1f}  {fmt_path(r['a'])} / {fmt_path(r['b'])}")
+                   f"{2*(r['b_ms']-r['a_ms']):9.1f}  {fmt_path(r['a'])} / {fmt_path(r['b'])}")
     out.append("")
 
     out.append("Link latency (one-way)")
@@ -203,13 +195,13 @@ def report(g, rows):
 
 def markdown_table(rows):
     """Table used in README.md (RTT, as in te-latency-differential)."""
-    lines = ["| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) | Fiber floor RTT |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) |",
+             "|---|---|---|---|---|---|"]
     for r in rows:
         s, t = r["s"], r["t"]
         lines.append(f"| {s}–{t} ({SITES[s]}–{SITES[t]}) | {' → '.join(r['a'])} | "
                      f"{2*r['a_ms']:.1f} ms | {' → '.join(r['b'])} | {2*r['b_ms']:.1f} ms | "
-                     f"{2*(r['b_ms']-r['a_ms']):.1f} ms | {2*r['floor']:.1f} ms |")
+                     f"{2*(r['b_ms']-r['a_ms']):.1f} ms |")
     return "\n".join(lines)
 
 

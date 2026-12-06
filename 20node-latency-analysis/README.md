@@ -20,17 +20,16 @@ Each label is the link's estimated **one-way** latency in ms. Links run 2.0 ms
 ## 2. Diverse A/B paths between data centers
 
 All values are round-trip (RTT = 2 × one-way). Path A is the faster path of the
-pair, Path B the slower one. RTT delta = B RTT − A RTT. The fiber floor is the straight-line distance at
-the same speed with no route factor: no path can beat it.
+pair, Path B the slower one. RTT delta = B RTT − A RTT.
 
-| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) | Fiber floor RTT |
-|---|---|---|---|---|---|---|
-| N1–N4 (Seattle–Chicago) | N1 → N7 → N10 → N11 → N4 | 48.0 ms | N1 → N3 → N5 → N8 → N12 → N4 | 61.7 ms | 13.7 ms | 27.3 ms |
-| N1–N16 (Seattle–Albuquerque) | N1 → N7 → N16 | 27.8 ms | N1 → N3 → N5 → N16 | 33.8 ms | 6.0 ms | 18.7 ms |
-| N1–N20 (Seattle–Miami) | N1 → N7 → N10 → N9 → N20 | 65.4 ms | N1 → N3 → N5 → N8 → N12 → N13 → N14 → N20 | 78.4 ms | 13.0 ms | 43.1 ms |
-| N4–N16 (Chicago–Albuquerque) | N4 → N12 → N8 → N16 | 28.6 ms | N4 → N11 → N10 → N16 | 30.5 ms | 1.9 ms | 17.8 ms |
-| N4–N20 (Chicago–Miami) | N4 → N13 → N14 → N20 | 25.0 ms | N4 → N15 → N17 → N20 | 31.5 ms | 6.5 ms | 18.8 ms |
-| N16–N20 (Albuquerque–Miami) | N16 → N8 → N12 → N13 → N14 → N20 | 45.3 ms | N16 → N10 → N9 → N20 | 47.9 ms | 2.6 ms | 26.8 ms |
+| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) |
+|---|---|---|---|---|---|
+| N1–N4 (Seattle–Chicago) | N1 → N7 → N10 → N11 → N4 | 48.0 ms | N1 → N3 → N5 → N8 → N12 → N4 | 61.7 ms | 13.7 ms |
+| N1–N16 (Seattle–Albuquerque) | N1 → N7 → N16 | 27.8 ms | N1 → N3 → N5 → N16 | 33.8 ms | 6.0 ms |
+| N1–N20 (Seattle–Miami) | N1 → N7 → N10 → N9 → N20 | 65.4 ms | N1 → N3 → N5 → N8 → N12 → N13 → N14 → N20 | 78.4 ms | 13.0 ms |
+| N4–N16 (Chicago–Albuquerque) | N4 → N12 → N8 → N16 | 28.6 ms | N4 → N11 → N10 → N16 | 30.5 ms | 1.9 ms |
+| N4–N20 (Chicago–Miami) | N4 → N13 → N14 → N20 | 25.0 ms | N4 → N15 → N17 → N20 | 31.5 ms | 6.5 ms |
+| N16–N20 (Albuquerque–Miami) | N16 → N8 → N12 → N13 → N14 → N20 | 45.3 ms | N16 → N10 → N9 → N20 | 47.9 ms | 2.6 ms |
 
 ![All DC pairs](dc_paths_overview.png)
 
@@ -77,7 +76,6 @@ One drawing per pair: [N1–N4](dc_paths_N1_N4.png),
   third data center.
 - **L4.** "Lowest latency" means the lowest combined A + B latency. Path A is
   the faster path of the pair.
-- **L5.** The fiber floor is great-circle km × 4.9 µs with no route factor.
 
 ## Run
 

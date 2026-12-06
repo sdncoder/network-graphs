@@ -6,57 +6,56 @@ Assumptions
   L2 one-way latency = 4.9 us per route km, propagation only; RTT = 2 x one-way
   L3 A and B are node- and link-disjoint and avoid the other two DCs
   L4 pair = lowest combined A + B latency; A is the faster path
-  L6 floor = straight-line km x 4.9 us (no route factor)
 
 Lowest-latency diverse A/B paths per DC pair (one-way ms; RTT = 2x)
-  N1-N4  Seattle - Chicago   floor 13.66 ms
-     A:  24.02 ms one-way,  48.04 ms RTT,  4,902 km, 4 hops, stretch 1.76x: N1 - N7 - N10 - N11 - N4
-     B:  30.87 ms one-way,  61.75 ms RTT,  6,301 km, 5 hops, stretch 2.26x: N1 - N3 - N5 - N8 - N12 - N4
+  N1-N4  Seattle - Chicago
+     A:  24.02 ms one-way,  48.04 ms RTT,  4,902 km, 4 hops: N1 - N7 - N10 - N11 - N4
+     B:  30.87 ms one-way,  61.75 ms RTT,  6,301 km, 5 hops: N1 - N3 - N5 - N8 - N12 - N4
      B - A delta: 6.85 ms one-way, 13.71 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
      fastest single path 24.02 ms; A is the fastest path
      TE head-end (A first, then B): same pair
 
-  N1-N16  Seattle - Albuquerque   floor 9.33 ms
-     A:  13.88 ms one-way,  27.76 ms RTT,  2,833 km, 2 hops, stretch 1.49x: N1 - N7 - N16
-     B:  16.88 ms one-way,  33.76 ms RTT,  3,445 km, 3 hops, stretch 1.81x: N1 - N3 - N5 - N16
+  N1-N16  Seattle - Albuquerque
+     A:  13.88 ms one-way,  27.76 ms RTT,  2,833 km, 2 hops: N1 - N7 - N16
+     B:  16.88 ms one-way,  33.76 ms RTT,  3,445 km, 3 hops: N1 - N3 - N5 - N16
      B - A delta: 3.00 ms one-way, 6.00 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
      fastest single path 13.88 ms; A is the fastest path
      TE head-end (A first, then B): same pair
 
-  N1-N20  Seattle - Miami   floor 21.54 ms
-     A:  32.71 ms one-way,  65.42 ms RTT,  6,676 km, 4 hops, stretch 1.52x: N1 - N7 - N10 - N9 - N20
-     B:  39.20 ms one-way,  78.41 ms RTT,  8,001 km, 7 hops, stretch 1.82x: N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+  N1-N20  Seattle - Miami
+     A:  32.71 ms one-way,  65.42 ms RTT,  6,676 km, 4 hops: N1 - N7 - N10 - N9 - N20
+     B:  39.20 ms one-way,  78.41 ms RTT,  8,001 km, 7 hops: N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
      B - A delta: 6.49 ms one-way, 12.98 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
      fastest single path 32.71 ms; A is the fastest path
      TE head-end (A first, then B): same pair
 
-  N4-N16  Chicago - Albuquerque   floor 8.89 ms
-     A:  14.32 ms one-way,  28.63 ms RTT,  2,922 km, 3 hops, stretch 1.61x: N4 - N12 - N8 - N16
-     B:  15.24 ms one-way,  30.48 ms RTT,  3,110 km, 3 hops, stretch 1.71x: N4 - N11 - N10 - N16
+  N4-N16  Chicago - Albuquerque
+     A:  14.32 ms one-way,  28.63 ms RTT,  2,922 km, 3 hops: N4 - N12 - N8 - N16
+     B:  15.24 ms one-way,  30.48 ms RTT,  3,110 km, 3 hops: N4 - N11 - N10 - N16
      B - A delta: 0.93 ms one-way, 1.85 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
      fastest single path 14.32 ms; A is the fastest path
      TE head-end (A first, then B): same pair
 
-  N4-N20  Chicago - Miami   floor 9.40 ms
-     A:  12.50 ms one-way,  24.99 ms RTT,  2,550 km, 3 hops, stretch 1.33x: N4 - N13 - N14 - N20
-     B:  15.77 ms one-way,  31.53 ms RTT,  3,218 km, 3 hops, stretch 1.68x: N4 - N15 - N17 - N20
+  N4-N20  Chicago - Miami
+     A:  12.50 ms one-way,  24.99 ms RTT,  2,550 km, 3 hops: N4 - N13 - N14 - N20
+     B:  15.77 ms one-way,  31.53 ms RTT,  3,218 km, 3 hops: N4 - N15 - N17 - N20
      B - A delta: 3.27 ms one-way, 6.54 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
      fastest single path 12.50 ms; A is the fastest path
      TE head-end (A first, then B): same pair
 
-  N16-N20  Albuquerque - Miami   floor 13.38 ms
-     A:  22.65 ms one-way,  45.29 ms RTT,  4,622 km, 5 hops, stretch 1.69x: N16 - N8 - N12 - N13 - N14 - N20
-     B:  23.93 ms one-way,  47.86 ms RTT,  4,884 km, 3 hops, stretch 1.79x: N16 - N10 - N9 - N20
+  N16-N20  Albuquerque - Miami
+     A:  22.65 ms one-way,  45.29 ms RTT,  4,622 km, 5 hops: N16 - N8 - N12 - N13 - N14 - N20
+     B:  23.93 ms one-way,  47.86 ms RTT,  4,884 km, 3 hops: N16 - N10 - N9 - N20
      B - A delta: 1.29 ms one-way, 2.57 ms RTT
   [PASS] A and B share no link and no transit node
   [PASS] neither path transits another DC
@@ -64,13 +63,13 @@ Lowest-latency diverse A/B paths per DC pair (one-way ms; RTT = 2x)
      TE head-end (A first, then B): A 18.24 ms N16 - N8 - N9 - N20; B 36.24 ms N16 - N10 - N11 - N19 - N18 - N20
 
 Summary table (RTT ms = 2 x one-way; delta = B RTT - A RTT)
-  pair      A RTT  B RTT RTT delta floor RTT  A path / B path
-  N1-N4      48.0   61.7      13.7      27.3  N1 - N7 - N10 - N11 - N4 / N1 - N3 - N5 - N8 - N12 - N4
-  N1-N16     27.8   33.8       6.0      18.7  N1 - N7 - N16 / N1 - N3 - N5 - N16
-  N1-N20     65.4   78.4      13.0      43.1  N1 - N7 - N10 - N9 - N20 / N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
-  N4-N16     28.6   30.5       1.9      17.8  N4 - N12 - N8 - N16 / N4 - N11 - N10 - N16
-  N4-N20     25.0   31.5       6.5      18.8  N4 - N13 - N14 - N20 / N4 - N15 - N17 - N20
-  N16-N20    45.3   47.9       2.6      26.8  N16 - N8 - N12 - N13 - N14 - N20 / N16 - N10 - N9 - N20
+  pair      A RTT  B RTT RTT delta  A path / B path
+  N1-N4      48.0   61.7      13.7  N1 - N7 - N10 - N11 - N4 / N1 - N3 - N5 - N8 - N12 - N4
+  N1-N16     27.8   33.8       6.0  N1 - N7 - N16 / N1 - N3 - N5 - N16
+  N1-N20     65.4   78.4      13.0  N1 - N7 - N10 - N9 - N20 / N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+  N4-N16     28.6   30.5       1.9  N4 - N12 - N8 - N16 / N4 - N11 - N10 - N16
+  N4-N20     25.0   31.5       6.5  N4 - N13 - N14 - N20 / N4 - N15 - N17 - N20
+  N16-N20    45.3   47.9       2.6  N16 - N8 - N12 - N13 - N14 - N20 / N16 - N10 - N9 - N20
 
 Link latency (one-way)
    N1 Seattle        -  N2 San Francisco   1,422 km   6.97 ms
