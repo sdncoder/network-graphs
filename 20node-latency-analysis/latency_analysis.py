@@ -186,11 +186,11 @@ def report(g, rows):
                        f"B {path_ms(g, sb):.2f} ms {fmt_path(sb)}")
         out.append("")
 
-    out.append("Summary table (one-way ms)")
-    out.append(f"  {'pair':<8} {'A ms':>6} {'B ms':>6} {'delta':>6} {'floor':>6}  A path / B path")
+    out.append("Summary table (RTT ms = 2 x one-way; delta = B RTT - A RTT)")
+    out.append(f"  {'pair':<8} {'A RTT':>6} {'B RTT':>6} {'RTT delta':>9} {'floor RTT':>9}  A path / B path")
     for r in rows:
-        out.append(f"  {r['s']+'-'+r['t']:<8} {r['a_ms']:6.2f} {r['b_ms']:6.2f} "
-                   f"{r['b_ms']-r['a_ms']:6.2f} {r['floor']:6.2f}  {fmt_path(r['a'])} / {fmt_path(r['b'])}")
+        out.append(f"  {r['s']+'-'+r['t']:<8} {2*r['a_ms']:6.1f} {2*r['b_ms']:6.1f} "
+                   f"{2*(r['b_ms']-r['a_ms']):9.1f} {2*r['floor']:9.1f}  {fmt_path(r['a'])} / {fmt_path(r['b'])}")
     out.append("")
 
     out.append("Link latency (one-way)")
@@ -203,7 +203,7 @@ def report(g, rows):
 
 def markdown_table(rows):
     """Table used in README.md (RTT, as in te-latency-differential)."""
-    lines = ["| DC pair | Path A | A RTT | Path B | B RTT | B − A | Fiber floor RTT |",
+    lines = ["| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) | Fiber floor RTT |",
              "|---|---|---|---|---|---|---|"]
     for r in rows:
         s, t = r["s"], r["t"]
@@ -281,7 +281,8 @@ def draw_pair(g, r, ax, small=False):
                                width=3.2 if small else 4.5, ax=ax)
     draw_nodes(g, ax, pos, scale=0.7 if small else 1.0, highlight=(r["s"], r["t"]), names=not small)
     s, t = r["s"], r["t"]
-    ax.set_title(f"{s} {SITES[s]} – {t} {SITES[t]}", fontsize=10 if small else 12,
+    ax.set_title(f"{s} {SITES[s]} – {t} {SITES[t]}   RTT delta (B − A) {2*(r['b_ms']-r['a_ms']):.1f} ms",
+                 fontsize=10 if small else 12,
                  fontweight="bold")
     # legend in text ink, colored mark beside it
     from matplotlib.lines import Line2D
@@ -308,7 +309,7 @@ def draw_single(g, r, path):
     fig, ax = plt.subplots(figsize=(13, 8))
     draw_pair(g, r, ax)
     ax.set_title(f"Diverse lowest-latency paths: {r['s']} {SITES[r['s']]} – {r['t']} "
-                 f"{SITES[r['t']]}  (B − A = {2*(r['b_ms']-r['a_ms']):.1f} ms RTT)", fontsize=12)
+                 f"{SITES[r['t']]}  (RTT delta B − A = {2*(r['b_ms']-r['a_ms']):.1f} ms)", fontsize=12)
     fig.savefig(path, dpi=110, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

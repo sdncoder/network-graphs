@@ -20,10 +20,10 @@ Each label is the link's estimated **one-way** latency in ms. Links run 2.0 ms
 ## 2. Diverse A/B paths between data centers
 
 All values are round-trip (RTT = 2 × one-way). Path A is the faster path of the
-pair, Path B the slower one. The fiber floor is the straight-line distance at
+pair, Path B the slower one. RTT delta = B RTT − A RTT. The fiber floor is the straight-line distance at
 the same speed with no route factor: no path can beat it.
 
-| DC pair | Path A | A RTT | Path B | B RTT | B − A | Fiber floor RTT |
+| DC pair | Path A | A RTT | Path B | B RTT | RTT delta (B − A) | Fiber floor RTT |
 |---|---|---|---|---|---|---|
 | N1–N4 (Seattle–Chicago) | N1 → N7 → N10 → N11 → N4 | 48.0 ms | N1 → N3 → N5 → N8 → N12 → N4 | 61.7 ms | 13.7 ms | 27.3 ms |
 | N1–N16 (Seattle–Albuquerque) | N1 → N7 → N16 | 27.8 ms | N1 → N3 → N5 → N16 | 33.8 ms | 6.0 ms | 18.7 ms |
