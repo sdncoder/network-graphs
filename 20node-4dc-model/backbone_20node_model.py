@@ -34,7 +34,7 @@ How the links are chosen (optimize())
     every requirement still holds. Removing any further link would break a
     requirement.
 
-Run:  python backbone-20node-dc/backbone_20node_model.py
+Run:  python 20node-4dc-model/backbone_20node_model.py
 """
 import itertools
 import math

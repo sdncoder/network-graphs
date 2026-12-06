@@ -17,7 +17,7 @@ pair keeps at least 2 diverse paths.
 
 ```bash
 pip install networkx matplotlib pyshp
-python backbone-20node-dc/backbone_20node_model.py
+python 20node-4dc-model/backbone_20node_model.py
 ```
 
 The state outlines (Natural Earth 1:110m, public domain) download once into
