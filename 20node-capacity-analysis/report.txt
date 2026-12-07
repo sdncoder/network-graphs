@@ -1,0 +1,122 @@
+20-Node Backbone Capacity Analysis: 12-Month Link Load (simulated Jan-Dec 2026)
+===============================================================================
+
+Topology: ../20node-4dc-model (34 x 100G links). DCs N1 Seattle, N4 Chicago, N16 Albuquerque, N20 Miami. POPs = the 16 transit nodes.
+
+Video: JPEG-XS over MPEG-TS, hitless A/B (ST 2022-7) on diverse paths
+  per channel on the wire: HD 1080p59.94 0.273 Gb/s, UHD 2160p59.94 1.092 Gb/s (JPEG-XS 250 Mb/s / 1 Gb/s x 1.092 TS + RTP/UDP/IP/Ethernet)
+  TE: 212 candidate diverse A/B pairs; MILP keeps every video link within 1.25x of the least loaded one
+  N1-N4 Seattle - Chicago
+     A  48.0 ms RTT  N1 - N7 - N10 - N11 - N4
+     B  61.7 ms RTT  N1 - N3 - N5 - N8 - N12 - N4
+     channels Jan 25 HD + 4 UHD = 11.2 Gb/s; Dec 30 HD + 5 UHD = 13.7 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+  N1-N16 Seattle - Albuquerque
+     A  27.8 ms RTT  N1 - N7 - N16
+     B  33.8 ms RTT  N1 - N3 - N5 - N16
+     channels Jan 34 HD + 5 UHD = 14.7 Gb/s; Dec 38 HD + 7 UHD = 18.0 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+  N1-N20 Seattle - Miami
+     A  65.4 ms RTT  N1 - N7 - N10 - N9 - N20
+     B  78.4 ms RTT  N1 - N3 - N5 - N8 - N12 - N13 - N14 - N20
+     channels Jan 25 HD + 4 UHD = 11.2 Gb/s; Dec 30 HD + 5 UHD = 13.7 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+  N4-N16 Chicago - Albuquerque
+     A  34.0 ms RTT  N4 - N11 - N10 - N7 - N16
+     B  41.5 ms RTT  N4 - N12 - N8 - N5 - N16
+     channels Jan 25 HD + 4 UHD = 11.2 Gb/s; Dec 30 HD + 5 UHD = 13.7 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+  N4-N20 Chicago - Miami
+     A  27.4 ms RTT  N4 - N12 - N13 - N14 - N20
+     B  48.8 ms RTT  N4 - N11 - N10 - N9 - N20
+     channels Jan 34 HD + 5 UHD = 14.7 Gb/s; Dec 38 HD + 7 UHD = 18.0 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+  N16-N20 Albuquerque - Miami
+     A  51.4 ms RTT  N16 - N7 - N10 - N9 - N20
+     B  58.1 ms RTT  N16 - N5 - N8 - N12 - N13 - N14 - N20
+     channels Jan 25 HD + 4 UHD = 11.2 Gb/s; Dec 30 HD + 5 UHD = 13.7 Gb/s (24/7, each direction, on A and on B)
+  [PASS] A and B share no link and no transit node
+  [PASS] neither path transits another DC
+
+Video load on the 16 links that carry video (busier direction, % of 100G)
+  Jan  mean  37.5 -  45.2   p95  39.4 -  47.5
+  Feb  mean  38.5 -  46.4   p95  40.4 -  48.8
+  Mar  mean  39.4 -  47.4   p95  41.4 -  49.5
+  Apr  mean  39.4 -  47.5   p95  41.8 -  50.2
+  May  mean  40.2 -  48.5   p95  42.1 -  50.9
+  Jun  mean  41.3 -  49.7   p95  43.5 -  52.1
+  Jul  mean  42.1 -  50.8   p95  44.1 -  53.6
+  Aug  mean  43.0 -  51.9   p95  45.3 -  54.6
+  Sep  mean  43.3 -  51.9   p95  45.3 -  54.8
+  Oct  mean  45.0 -  54.1   p95  47.5 -  56.9
+  Nov  mean  44.9 -  54.1   p95  47.1 -  57.0
+  Dec  mean  45.8 -  55.2   p95  48.2 -  58.3
+  [PASS] V3 every video link, every month: mean >= 35% and p95 <= 60%
+  [PASS] V3 video trends up month by month
+  links with no video: N1-N2, N1-N6, N2-N3, N2-N6, N4-N13, N4-N15, N6-N7, N8-N9, N8-N16, N10-N16, N11-N19, N14-N17, N15-N17, N15-N19, N17-N18, N17-N20, N18-N19, N18-N20
+
+Content delivery: file jobs DC -> POP
+  jobs in the year 140,568; job length median 5 h, 2-5 h 57%, 6-11 h 35%, over 11 h 7%; rate 1-3 Gb/s
+  jobs that waited for capacity 8,165 (5.8%), average wait 1.6 h; jobs not placed within 24 h: 0
+  [PASS] C4 jobs run 2 to 11+ hours
+  Jan  mean   2.7 -  16.2 (median 10.7)   p95   6.4 -  24.0 (median 18.3)
+  Feb  mean   2.6 -  16.9 (median 11.0)   p95   7.4 -  24.4 (median 19.5)
+  Mar  mean   2.6 -  17.4 (median 11.5)   p95   6.9 -  24.4 (median 19.5)
+  Apr  mean   3.1 -  17.6 (median 12.0)   p95   8.3 -  24.7 (median 19.5)
+  May  mean   3.3 -  18.2 (median 11.8)   p95   7.7 -  24.7 (median 19.2)
+  Jun  mean   2.8 -  17.5 (median 12.1)   p95   6.8 -  24.5 (median 20.0)
+  Jul  mean   3.1 -  18.9 (median 12.3)   p95   7.7 -  24.6 (median 20.8)
+  Aug  mean   3.3 -  19.7 (median 13.3)   p95   8.6 -  24.7 (median 20.9)
+  Sep  mean   3.7 -  19.7 (median 13.1)   p95   8.8 -  24.8 (median 21.5)
+  Oct  mean   3.3 -  20.5 (median 13.7)   p95   9.0 -  24.9 (median 21.4)
+  Nov  mean   3.2 -  20.9 (median 13.9)   p95   8.3 -  24.9 (median 22.2)
+  Dec  mean   3.3 -  21.3 (median 14.0)   p95   8.0 -  24.9 (median 22.4)
+  [PASS] C2 content p95 never above 25% on any link
+  [INFO] C2 link-months with content p95 in 10-25%: 395 of 408 (97%)
+  [INFO] links below 10% content p95 in some month: N2-N3, N15-N19
+
+Total load (video + content), p95 % per link
+  link       Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec   video Dec  content Dec
+  N8-N12    68.4  70.1  71.3  71.2  72.7  73.6  74.8  75.9  76.2  78.4  78.3  79.6       58.3        24.6
+  N7-N10    66.4  67.1  69.2  69.8  70.2  71.6  72.7  74.1  75.0  76.9  77.4  78.7       58.3        23.6
+  N5-N8     63.6  65.9  67.0  66.6  67.8  69.6  70.7  72.5  72.4  75.4  76.0  77.3       58.3        22.2
+  N10-N11   60.9  62.0  62.8  63.2  64.0  65.1  66.2  67.0  67.8  69.3  69.3  70.3       48.9        24.8
+  N13-N14   60.9  62.5  63.5  63.7  64.4  65.5  66.5  67.4  67.8  69.5  69.4  70.3       48.7        24.8
+  N3-N5     56.9  60.0  60.5  61.2  62.9  63.8  65.5  66.2  66.7  68.0  68.8  69.7       48.2        24.3
+  N4-N11    57.0  59.2  59.9  61.3  60.9  62.8  64.8  65.9  66.6  68.5  68.5  69.6       48.9        24.2
+  N4-N12    56.0  58.3  58.7  60.3  59.0  61.0  64.6  65.2  66.0  67.4  68.1  69.5       48.9        24.1
+  N5-N16    56.7  58.8  59.8  60.0  61.3  63.3  64.4  65.1  66.4  67.9  68.4  69.0       49.1        23.6
+  N1-N7     57.9  58.2  59.9  61.2  61.2  62.3  63.4  64.8  65.5  66.4  67.4  68.5       48.2        22.9
+  N12-N13   58.4  58.8  60.3  60.7  61.7  62.2  64.1  64.8  64.7  67.8  67.5  68.4       48.7        22.7
+  N9-N20    55.4  57.7  58.6  58.7  59.3  62.0  63.5  63.7  64.6  67.5  66.8  68.4       48.7        23.0
+  N7-N16    54.5  57.6  56.9  57.7  58.8  60.4  61.8  63.7  65.1  65.6  66.4  67.1       49.1        21.3
+  N1-N3     54.9  57.5  58.7  58.2  59.1  61.0  61.2  62.4  63.6  65.3  66.4  66.2       48.2        20.7
+  N14-N20   51.4  53.1  54.3  54.3  55.1  56.2  58.4  59.5  60.1  61.7  62.7  63.2       48.7        17.6
+  N9-N10    48.9  51.1  52.3  51.7  53.3  54.6  55.7  56.2  57.1  58.9  59.4  61.8       48.7        16.2
+  N4-N15    24.0  24.4  24.3  24.7  24.7  24.5  24.6  24.7  24.8  24.8  24.8  24.9        0.0        24.9
+  N11-N19   21.8  22.0  22.1  23.3  23.2  23.2  23.8  24.1  23.9  24.2  24.5  24.4        0.0        24.4
+  N8-N16    22.1  22.2  22.6  22.5  22.7  23.7  23.5  23.5  23.9  24.3  24.3  24.4        0.0        24.4
+  N4-N13    20.3  21.7  21.0  21.9  20.3  20.6  23.4  23.2  22.8  23.4  23.9  23.9        0.0        23.9
+  N6-N7     18.0  19.8  19.9  20.5  20.7  20.6  23.4  22.5  22.6  22.1  23.9  23.9        0.0        23.9
+  N10-N16   19.3  20.8  20.1  20.2  21.5  21.6  22.0  22.3  23.4  23.1  23.3  23.8        0.0        23.8
+  N15-N17   18.8  18.2  19.1  18.6  19.5  18.5  19.0  20.0  19.3  20.2  20.6  20.4        0.0        20.4
+  N8-N9     14.8  16.0  16.6  17.2  16.2  18.5  19.5  17.4  19.0  18.9  19.5  19.4        0.0        19.4
+  N2-N6     13.4  14.9  15.9  15.5  15.7  16.0  17.8  16.3  16.5  18.0  18.8  19.0        0.0        19.0
+  N14-N17   17.0  17.5  18.0  16.6  16.8  16.8  17.8  19.2  18.5  19.0  18.3  18.6        0.0        18.6
+  N17-N18   16.9  16.4  16.7  17.6  17.2  17.8  17.4  19.2  17.7  17.5  18.1  18.0        0.0        18.0
+  N1-N2     12.3  13.8  13.9  14.3  14.0  15.5  14.5  15.8  16.0  16.3  16.6  16.5        0.0        16.5
+  N18-N19   12.3  12.0  12.8  13.0  13.6  13.7  13.8  14.0  15.0  15.0  15.0  15.8        0.0        15.8
+  N18-N20   12.1  14.4  12.7  13.3  12.9  14.1  14.9  15.1  15.2  15.0  17.0  15.6        0.0        15.6
+  N17-N20   11.3  12.1  12.1  12.0  12.3  13.2  13.7  14.1  14.3  14.8  15.6  15.0        0.0        15.0
+  N1-N6     11.0  12.3  12.1  11.7  11.6  12.7  12.8  13.8  14.1  14.0  14.1  14.9        0.0        14.9
+  N2-N3      9.7  11.2  11.7  11.5  11.6  12.2  12.6  12.6  12.5  13.5  13.1  13.8        0.0        13.8
+  N15-N19    6.4   7.4   6.9   8.3   7.7   6.8   7.7   8.6   8.8   9.0   8.3   8.0        0.0         8.0
+  [PASS] total p95 stays at or below 90% on every link
+  busiest link in December: N8-N12 Dallas - St. Louis at 79.6% p95
+
+RESULT: all checks pass
