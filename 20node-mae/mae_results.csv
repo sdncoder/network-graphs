@@ -1,0 +1,35 @@
+link,metros,carries_video,video_p95_g,content_p95_g,current_p95_g,target_g,mae_g,trigger_g,headroom_g,slope_2wk_g,lead_time_wks,wks_to_trigger,order_in_wks,order_by,breakeven_2wk_g,status
+N8-N12,Dallas - St. Louis,1,58.28,24.65,79.58,80.0,2.0,78.0,-1.58,0.3,12,0.0,-12.0,12 wks ago,0.00,OVER TRIGGER - reroute now + expedite
+N7-N10,Denver - Kansas City,1,58.28,23.60,78.72,80.0,2.0,78.0,-0.72,0.3,12,0.0,-12.0,12 wks ago,0.00,OVER TRIGGER - reroute now + expedite
+N5-N8,Phoenix - Dallas,1,58.28,22.19,77.32,80.0,2.0,78.0,0.68,0.3,12,4.5,-7.5,7 wks ago,0.11,LATE - expedite order + TE stopgap
+N10-N11,Kansas City - Minneapolis,1,48.87,24.78,70.30,80.0,2.0,78.0,7.70,0.3,12,51.3,39.3,"Sep 08, 2027",1.28,OK - monitor
+N13-N14,Nashville - Atlanta,1,48.74,24.80,70.25,80.0,2.0,78.0,7.75,0.3,12,51.7,39.7,"Sep 10, 2027",1.29,OK - monitor
+N3-N5,Los Angeles - Phoenix,1,48.23,24.30,69.65,80.0,2.0,78.0,8.35,0.3,12,55.7,43.7,"Oct 08, 2027",1.39,OK - monitor
+N4-N11,Chicago - Minneapolis,1,48.87,24.24,69.65,80.0,2.0,78.0,8.35,0.3,12,55.7,43.7,"Oct 08, 2027",1.39,OK - monitor
+N4-N12,Chicago - St. Louis,1,48.87,24.11,69.49,80.0,2.0,78.0,8.51,0.3,12,56.7,44.7,"Oct 16, 2027",1.42,OK - monitor
+N5-N16,Phoenix - Albuquerque,1,49.10,23.56,69.03,80.0,2.0,78.0,8.97,0.3,12,59.8,47.8,"Nov 06, 2027",1.50,OK - monitor
+N1-N7,Seattle - Denver,1,48.23,22.92,68.50,80.0,2.0,78.0,9.50,0.3,12,63.3,51.3,"Dec 01, 2027",1.58,OK - monitor
+N12-N13,St. Louis - Nashville,1,48.74,22.67,68.45,80.0,2.0,78.0,9.55,0.3,12,63.7,51.7,"Dec 03, 2027",1.59,OK - monitor
+N9-N20,Houston - Miami,1,48.74,23.01,68.40,80.0,2.0,78.0,9.60,0.3,12,64.0,52.0,"Dec 06, 2027",1.60,OK - monitor
+N7-N16,Denver - Albuquerque,1,49.10,21.34,67.07,80.0,2.0,78.0,10.93,0.3,12,72.9,60.9,"Feb 06, 2028",1.82,OK - monitor
+N1-N3,Seattle - Los Angeles,1,48.23,20.72,66.22,80.0,2.0,78.0,11.78,0.3,12,78.5,66.5,"Mar 16, 2028",1.96,OK - monitor
+N14-N20,Atlanta - Miami,1,48.74,17.64,63.20,80.0,2.0,78.0,14.80,0.3,12,98.7,86.7,"Aug 04, 2028",2.47,OK - monitor
+N9-N10,Houston - Kansas City,1,48.74,16.20,61.76,80.0,2.0,78.0,16.24,0.3,12,108.3,96.3,"Oct 10, 2028",2.71,OK - monitor
+N4-N15,Chicago - Cleveland,0,0.00,24.88,24.88,80.0,2.0,78.0,53.12,0.3,12,354.1,342.1,"Jun 27, 2033",8.85,OK - monitor
+N11-N19,Minneapolis - Boston,0,0.00,24.45,24.45,80.0,2.0,78.0,53.55,0.3,12,357.0,345.0,"Jul 18, 2033",8.92,OK - monitor
+N8-N16,Dallas - Albuquerque,0,0.00,24.41,24.41,80.0,2.0,78.0,53.59,0.3,12,357.3,345.3,"Jul 19, 2033",8.93,OK - monitor
+N4-N13,Chicago - Nashville,0,0.00,23.93,23.93,80.0,2.0,78.0,54.07,0.3,12,360.5,348.5,"Aug 11, 2033",9.01,OK - monitor
+N6-N7,Salt Lake City - Denver,0,0.00,23.87,23.87,80.0,2.0,78.0,54.13,0.3,12,360.9,348.9,"Aug 14, 2033",9.02,OK - monitor
+N10-N16,Kansas City - Albuquerque,0,0.00,23.83,23.83,80.0,2.0,78.0,54.17,0.3,12,361.1,349.1,"Aug 15, 2033",9.03,OK - monitor
+N15-N17,Cleveland - Washington DC,0,0.00,20.42,20.42,80.0,2.0,78.0,57.58,0.3,12,383.9,371.9,"Jan 22, 2034",9.60,OK - monitor
+N8-N9,Dallas - Houston,0,0.00,19.42,19.42,80.0,2.0,78.0,58.58,0.3,12,390.5,378.5,"Mar 09, 2034",9.76,OK - monitor
+N2-N6,San Francisco - Salt Lake City,0,0.00,19.01,19.01,80.0,2.0,78.0,58.99,0.3,12,393.3,381.3,"Mar 28, 2034",9.83,OK - monitor
+N14-N17,Atlanta - Washington DC,0,0.00,18.60,18.60,80.0,2.0,78.0,59.40,0.3,12,396.0,384.0,"Apr 17, 2034",9.90,OK - monitor
+N17-N18,Washington DC - New York,0,0.00,18.05,18.05,80.0,2.0,78.0,59.95,0.3,12,399.7,387.7,"May 12, 2034",9.99,OK - monitor
+N1-N2,Seattle - San Francisco,0,0.00,16.48,16.48,80.0,2.0,78.0,61.52,0.3,12,410.1,398.1,"Jul 24, 2034",10.25,OK - monitor
+N18-N19,New York - Boston,0,0.00,15.77,15.77,80.0,2.0,78.0,62.23,0.3,12,414.9,402.9,"Aug 27, 2034",10.37,OK - monitor
+N18-N20,New York - Miami,0,0.00,15.63,15.63,80.0,2.0,78.0,62.37,0.3,12,415.8,403.8,"Sep 02, 2034",10.39,OK - monitor
+N17-N20,Washington DC - Miami,0,0.00,14.96,14.96,80.0,2.0,78.0,63.04,0.3,12,420.3,408.3,"Oct 03, 2034",10.51,OK - monitor
+N1-N6,Seattle - Salt Lake City,0,0.00,14.89,14.89,80.0,2.0,78.0,63.11,0.3,12,420.7,408.7,"Oct 07, 2034",10.52,OK - monitor
+N2-N3,San Francisco - Los Angeles,0,0.00,13.79,13.79,80.0,2.0,78.0,64.21,0.3,12,428.1,416.1,"Nov 27, 2034",10.70,OK - monitor
+N15-N19,Cleveland - Boston,0,0.00,8.03,8.03,80.0,2.0,78.0,69.97,0.3,12,466.5,454.5,"Aug 23, 2035",11.66,OK - monitor

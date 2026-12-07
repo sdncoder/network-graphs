@@ -1,0 +1,104 @@
+20-Node Backbone: Per-Link MAE Capacity Analysis
+================================================
+Load: ../20node-capacity-analysis, 2026-12 total p95 (video + content, busier direction), simulated
+Method: mae_analysis.py (sdncoder/capacity mae-capacity), analysis date Dec 07, 2026
+Inputs, every link: circuit 100G, target 80%, MAE 2G, growth 0.3G every 2 weeks, lead time 12 wks
+Trigger = 100G x 80% - 2G = 78G.  Headroom at which ordering is due now = lead time x growth = 1.8G
+
+Status: Over trigger 2, Late 1, Order now 0, OK 31
+
+Link     Metros                       Video    Now   Trig   Room     Trigger in       Order by  Status
+------------------------------------------------------------------------------------------------------
+N8-N12   Dallas - St. Louis             yes  79.6G  78.0G  -1.6G          0 wks     12 wks ago  OVER TRIGGER - reroute now + expedite
+N7-N10   Denver - Kansas City           yes  78.7G  78.0G  -0.7G          0 wks     12 wks ago  OVER TRIGGER - reroute now + expedite
+N5-N8    Phoenix - Dallas               yes  77.3G  78.0G  +0.7G          5 wks      7 wks ago  LATE - expedite order + TE stopgap
+N10-N11  Kansas City - Minneapolis      yes  70.3G  78.0G  +7.7G         51 wks   Sep 08, 2027  OK - monitor
+N13-N14  Nashville - Atlanta            yes  70.2G  78.0G  +7.8G         52 wks   Sep 10, 2027  OK - monitor
+N3-N5    Los Angeles - Phoenix          yes  69.7G  78.0G  +8.3G         56 wks   Oct 08, 2027  OK - monitor
+N4-N11   Chicago - Minneapolis          yes  69.7G  78.0G  +8.3G         56 wks   Oct 08, 2027  OK - monitor
+N4-N12   Chicago - St. Louis            yes  69.5G  78.0G  +8.5G         57 wks   Oct 16, 2027  OK - monitor
+N5-N16   Phoenix - Albuquerque          yes  69.0G  78.0G  +9.0G         60 wks   Nov 06, 2027  OK - monitor
+N1-N7    Seattle - Denver               yes  68.5G  78.0G  +9.5G         63 wks   Dec 01, 2027  OK - monitor
+N12-N13  St. Louis - Nashville          yes  68.5G  78.0G  +9.6G         64 wks   Dec 03, 2027  OK - monitor
+N9-N20   Houston - Miami                yes  68.4G  78.0G  +9.6G         64 wks   Dec 06, 2027  OK - monitor
+N7-N16   Denver - Albuquerque           yes  67.1G  78.0G +10.9G         73 wks   Feb 06, 2028  OK - monitor
+N1-N3    Seattle - Los Angeles          yes  66.2G  78.0G +11.8G         79 wks   Mar 16, 2028  OK - monitor
+N14-N20  Atlanta - Miami                yes  63.2G  78.0G +14.8G         99 wks   Aug 04, 2028  OK - monitor
+N9-N10   Houston - Kansas City          yes  61.8G  78.0G +16.2G        108 wks   Oct 10, 2028  OK - monitor
+N4-N15   Chicago - Cleveland                 24.9G  78.0G +53.1G        354 wks   Jun 27, 2033  OK - monitor
+N11-N19  Minneapolis - Boston                24.4G  78.0G +53.5G        357 wks   Jul 18, 2033  OK - monitor
+N8-N16   Dallas - Albuquerque                24.4G  78.0G +53.6G        357 wks   Jul 19, 2033  OK - monitor
+N4-N13   Chicago - Nashville                 23.9G  78.0G +54.1G        360 wks   Aug 11, 2033  OK - monitor
+N6-N7    Salt Lake City - Denver             23.9G  78.0G +54.1G        361 wks   Aug 14, 2033  OK - monitor
+N10-N16  Kansas City - Albuquerque           23.8G  78.0G +54.2G        361 wks   Aug 15, 2033  OK - monitor
+N15-N17  Cleveland - Washington DC           20.4G  78.0G +57.6G        384 wks   Jan 22, 2034  OK - monitor
+N8-N9    Dallas - Houston                    19.4G  78.0G +58.6G        391 wks   Mar 09, 2034  OK - monitor
+N2-N6    San Francisco - Salt Lake City        19.0G  78.0G +59.0G        393 wks   Mar 28, 2034  OK - monitor
+N14-N17  Atlanta - Washington DC             18.6G  78.0G +59.4G        396 wks   Apr 17, 2034  OK - monitor
+N17-N18  Washington DC - New York            18.1G  78.0G +60.0G        400 wks   May 12, 2034  OK - monitor
+N1-N2    Seattle - San Francisco             16.5G  78.0G +61.5G        410 wks   Jul 24, 2034  OK - monitor
+N18-N19  New York - Boston                   15.8G  78.0G +62.2G        415 wks   Aug 27, 2034  OK - monitor
+N18-N20  New York - Miami                    15.6G  78.0G +62.4G        416 wks   Sep 02, 2034  OK - monitor
+N17-N20  Washington DC - Miami               15.0G  78.0G +63.0G        420 wks   Oct 03, 2034  OK - monitor
+N1-N6    Seattle - Salt Lake City            14.9G  78.0G +63.1G        421 wks   Oct 07, 2034  OK - monitor
+N2-N3    San Francisco - Los Angeles         13.8G  78.0G +64.2G        428 wks   Nov 27, 2034  OK - monitor
+N15-N19  Cleveland - Boston                   8.0G  78.0G +70.0G        466 wks   Aug 23, 2035  OK - monitor
+
+Sensitivity (information only): weeks to trigger if each link instead grows at the
+capacity model's own Jul-Dec trend
+Link      Model trend  Wks @0.3G  Wks @trend
+N8-N12       0.44G/2wk          0           0
+N7-N10       0.55G/2wk          0           0
+N5-N8        0.62G/2wk          5           2
+N10-N11      0.39G/2wk         51          40
+N13-N14      0.35G/2wk         52          44
+N3-N5        0.39G/2wk         56          42
+N4-N11       0.44G/2wk         56          38
+N4-N12       0.45G/2wk         57          37
+N5-N16       0.45G/2wk         60          40
+N1-N7        0.45G/2wk         63          42
+N12-N13      0.44G/2wk         64          44
+N9-N20       0.48G/2wk         64          40
+N7-N16       0.46G/2wk         73          47
+N1-N3        0.51G/2wk         79          46
+N14-N20      0.46G/2wk         99          65
+N9-N10       0.55G/2wk        108          59
+  (content-only links: model trend 0.0-0.2G/2wk, all keep > 5 years to trigger)
+
+Headroom ladders, links not OK (mae_analysis.py report)
+
+=== N8-N12 ===
+   100G  ┤ circuit capacity
+    80G  ┤ target (80%)
+ 79.58G  ┤ current P95   <-- 1.58G OVER TRIGGER
+    78G  ┤ trigger (target − MAE)
+
+Growth           : 0.3G every 2 weeks
+Trigger in       : now
+Order by         : 12 wks ago  (12-wk lead time)
+STATUS           : OVER TRIGGER - reroute now + expedite
+
+=== N7-N10 ===
+   100G  ┤ circuit capacity
+    80G  ┤ target (80%)
+ 78.72G  ┤ current P95   <-- 0.72G OVER TRIGGER
+    78G  ┤ trigger (target − MAE)
+
+Growth           : 0.3G every 2 weeks
+Trigger in       : now
+Order by         : 12 wks ago  (12-wk lead time)
+STATUS           : OVER TRIGGER - reroute now + expedite
+
+=== N5-N8 ===
+   100G  ┤ circuit capacity
+    80G  ┤ target (80%)            ┐
+    78G  ┤ trigger (target − MAE)  ┘ 2G MAE buffer
+         │                         ┐
+         │                         │ 0.68G headroom
+ 77.32G  ┤ current P95             ┘
+
+Growth           : 0.3G every 2 weeks
+Trigger in       : 5 wks (Jan 07, 2027)
+Order by         : 7 wks ago  (12-wk lead time)
+Break-even growth: 0.11G every 2 weeks
+STATUS           : LATE - expedite order + TE stopgap
